@@ -127,6 +127,8 @@ class GymTrackerCard extends HTMLElement {
 
   setConfig(config) {
     this._config = config || {};
+    // `tab` pins the card to one page, so each can be its own dashboard view.
+    if (this._config.tab) this._ui.tab = this._config.tab;
   }
 
   getCardSize() {
@@ -160,6 +162,7 @@ class GymTrackerCard extends HTMLElement {
       (data) => {
         this._data = data;
         this._ui.error = "";
+        if (this._ui.tab === "stats") this._loadHealth();
         this._render();
       },
       { type: "gym_tracker/subscribe" }
@@ -420,13 +423,13 @@ class GymTrackerCard extends HTMLElement {
         ${badge("mdi:fire", "Tuần này", `${week.size} buổi`)}
         <button class="pill rest" data-act="stop-rest" title="Dừng đếm" hidden><ha-icon icon="mdi:timer-outline"></ha-icon><div><span>Đang nghỉ</span><b></b></div><ha-icon class="stop" icon="mdi:close"></ha-icon></button>
       </div>
-      <nav>
+      ${this._config.tab ? "" : `<nav>
         ${[["log", "mdi:pencil-plus-outline", "Nhập liệu"], ["stats", "mdi:chart-bar", "Thống kê"]]
           .map(([id, icon, name]) =>
             `<button data-act="tab" data-value="${id}" class="${this._ui.tab === id ? "on" : ""}">
               <ha-icon icon="${icon}"></ha-icon>${name}</button>`)
           .join("")}
-      </nav>
+      </nav>`}
     </header>`;
   }
 

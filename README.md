@@ -22,6 +22,19 @@ title: Gym   # tùy chọn
 
 Card dùng màu và bo góc của theme đang chọn.
 
+Mặc định card tự có hai tab. Muốn dùng tab của Home Assistant (ví dụ theme đặt tab ở đáy màn hình),
+tạo hai view *Panel* và ghim mỗi card vào một phần:
+
+```yaml
+type: custom:gym-tracker-card
+tab: log     # view thứ nhất: nhập liệu
+```
+
+```yaml
+type: custom:gym-tracker-card
+tab: stats   # view thứ hai: thống kê
+```
+
 ## Thống kê sức khỏe
 
 Card chỉ đọc dữ liệu sức khỏe; nước, cân nặng, giấc ngủ… được ghi trong app Sức khỏe trên điện thoại.

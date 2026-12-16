@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.0
+
+- Tùy chọn `tab: log|stats` để mỗi phần là một view riêng, dùng chung thanh tab của dashboard
+
 ## 1.5.2
 
 - Thu gọn biểu đồ Ngủ và HRV cho cân với thẻ bên cạnh; vòng nước không còn chấm thừa khi 0%
