@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.1
+
+- Bỏ phần ghi nước và bữa ăn: dữ liệu sức khỏe được ghi trong app Sức khỏe trên điện thoại, card chỉ hiển thị.
+- Card không còn lỗi khi gặp nhóm bài chưa biết.
+- Tab Nhập liệu chỉ còn chọn bài và ghi set; xem lại các buổi ở tab Thống kê.
+- Ghi set và xem chi tiết từng ngày mở trong drawer (bên phải trên máy tính, từ dưới lên trên điện thoại).
+
 ## 1.4.0
 
 - Tách hai tab Nhập liệu và Thống kê.

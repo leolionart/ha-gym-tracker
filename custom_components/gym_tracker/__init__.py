@@ -42,7 +42,7 @@ async def async_setup(hass: HomeAssistant, config) -> bool:
     # The loader imports the card with a fresh URL, so card edits only need a page reload.
     add_extra_js_url(hass, f"{STATIC_URL}/loader.js")
 
-    for command in (ws_subscribe, ws_log_set, ws_delete_set, ws_add_exercise, ws_hide_exercise, ws_log_intake, ws_delete_intake):
+    for command in (ws_subscribe, ws_log_set, ws_delete_set, ws_add_exercise, ws_hide_exercise):
         websocket_api.async_register_command(hass, command)
 
     async def log_set(call: ServiceCall) -> None:
@@ -135,29 +135,4 @@ async def ws_add_exercise(hass, connection, msg):
 @websocket_api.async_response
 async def ws_hide_exercise(hass, connection, msg):
     await _store(hass).async_hide_exercise(msg["exercise_id"])
-    connection.send_result(msg["id"])
-
-
-@websocket_api.websocket_command(
-    {
-        vol.Required("type"): "gym_tracker/log_intake",
-        vol.Required("kind"): vol.In(["water", "meal"]),
-        vol.Optional("ml"): vol.All(vol.Coerce(int), vol.Range(min=1, max=5000)),
-        vol.Optional("name"): vol.All(str, vol.Length(min=1, max=120)),
-        vol.Optional("kcal"): vol.All(vol.Coerce(float), vol.Range(min=0, max=10000)),
-        vol.Optional("protein"): vol.All(vol.Coerce(float), vol.Range(min=0, max=1000)),
-    }
-)
-@websocket_api.async_response
-async def ws_log_intake(hass, connection, msg):
-    values = {k: msg[k] for k in ("ml", "name", "kcal", "protein") if k in msg}
-    connection.send_result(msg["id"], await _store(hass).async_log_intake(msg["kind"], **values))
-
-
-@websocket_api.websocket_command(
-    {vol.Required("type"): "gym_tracker/delete_intake", vol.Required("intake_id"): str}
-)
-@websocket_api.async_response
-async def ws_delete_intake(hass, connection, msg):
-    await _store(hass).async_delete_intake(msg["intake_id"])
     connection.send_result(msg["id"])

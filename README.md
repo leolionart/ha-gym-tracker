@@ -24,6 +24,8 @@ Card dùng màu và bo góc của theme đang chọn.
 
 ## Thống kê sức khỏe
 
+Card chỉ đọc dữ liệu sức khỏe; nước, cân nặng, giấc ngủ… được ghi trong app Sức khỏe trên điện thoại.
+
 Tab **Thống kê** đọc thống kê dài hạn của recorder. Card tự nhận các sensor HealthKit của app
 Home Assistant trên iPhone nếu chỉ có một máy gửi `*_health_steps`; nếu không, khai báo:
 

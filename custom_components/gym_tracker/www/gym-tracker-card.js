@@ -1,6 +1,6 @@
 /* Gym Tracker card. Served and registered by the gym_tracker integration. */
 // Same cache-busting query as this file, so both are always the version on disk.
-const { statsView, healthEntities, loadHealth } = await import(`./stats.js${new URL(import.meta.url).search}`);
+const { statsView, healthEntities, loadHealth, METRICS } = await import(`./stats.js${new URL(import.meta.url).search}`);
 
 const GROUPS = {
   chest: { name: "Ngực", icon: "mdi:weight-lifter" },
@@ -102,9 +102,21 @@ class GymTrackerCard extends HTMLElement {
     this.attachShadow({ mode: "open" });
     this._ui = {
       tab: "log", group: "all", selected: null, weight: 0, reps: 10, minutes: 20, distance: 0,
-      input: "train", range: 30, day: "", meal: { name: "", kcal: "", protein: "" }, searching: false, query: "", restStopped: localStorage.getItem("gym-tracker-rest") || "",
+      range: 30, day: "", searching: false, query: "", restStopped: localStorage.getItem("gym-tracker-rest") || "",
       adding: false, newName: "", newGroup: "chest", busy: false, error: "",
     };
+    this.shadowRoot.innerHTML = `<style>${STYLE}</style><div class="app"></div>
+      <dialog class="drawer" tabindex="-1"><div class="sheet"></div></dialog>`;
+    this._app = this.shadowRoot.querySelector(".app");
+    this._drawer = this.shadowRoot.querySelector("dialog");
+    // Closed by Escape / the back gesture.
+    this._drawer.addEventListener("close", () => {
+      if (!this._drawer.open && (this._ui.selected || this._ui.day)) {
+        this._ui.selected = null;
+        this._ui.day = "";
+        this._render();
+      }
+    });
     this.shadowRoot.addEventListener("click", (e) => this._click(e));
     this.shadowRoot.addEventListener("input", (e) => this._input(e));
   }
@@ -205,7 +217,9 @@ class GymTrackerCard extends HTMLElement {
   /* ---------- events ---------- */
 
   async _click(event) {
-    const el = event.target.closest("[data-act]");
+    // A click on the dialog element itself is a click on the backdrop.
+    const backdrop = event.target === this._drawer;
+    const el = backdrop ? { dataset: { act: "close" } } : event.target.closest("[data-act]");
     if (!el || !this._data) return;
     const { act, value } = el.dataset;
     const ui = this._ui;
@@ -213,26 +227,8 @@ class GymTrackerCard extends HTMLElement {
     const clamp = (w) => Math.min(500, Math.max(0, Math.round(w * 100) / 100));
 
     if (act === "tab") ui.tab = value;
-    else if (act === "input") ui.input = value;
     else if (act === "range") ui.range = Number(value);
-    else if (act === "day") ui.day = ui.day === value ? "" : value;
-    else if (act === "water") {
-      await this._send({ type: "gym_tracker/log_intake", kind: "water", ml: Number(value) });
-      return;
-    } else if (act === "meal-name") ui.meal.name = value;
-    else if (act === "save-meal") {
-      const name = ui.meal.name.trim();
-      if (!name || ui.busy) return;
-      const message = { type: "gym_tracker/log_intake", kind: "meal", name };
-      for (const key of ["kcal", "protein"]) {
-        const number = parseFloat(String(ui.meal[key]).replace(",", "."));
-        if (number >= 0) message[key] = number;
-      }
-      if (await this._send(message)) ui.meal = { name: "", kcal: "", protein: "" };
-    } else if (act === "delete-intake") {
-      if (confirm("Xóa mục này?")) await this._send({ type: "gym_tracker/delete_intake", intake_id: value });
-      return;
-    }
+    else if (act === "day") ui.day = value;
     else if (act === "group") ui.group = value;
     else if (act === "search") {
       ui.searching = !ui.searching;
@@ -242,7 +238,10 @@ class GymTrackerCard extends HTMLElement {
       localStorage.setItem("gym-tracker-rest", ui.restStopped);
     }
     else if (act === "pick") this._select(value);
-    else if (act === "close") ui.selected = null;
+    else if (act === "close") {
+      ui.selected = null;
+      ui.day = "";
+    }
     else if (act === "bump") ui.weight = clamp(ui.weight + Number(value) * step);
     else if (act === "weight") ui.weight = Number(value);
     else if (act === "reps") ui.reps = Number(value);
@@ -288,18 +287,12 @@ class GymTrackerCard extends HTMLElement {
     }
     if (ui.tab === "stats") this._loadHealth();
     this._render();
-    if (act === "day" && ui.day) this.shadowRoot.querySelector(".panel.wide")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
     if (act === "search" && ui.searching) this.shadowRoot.querySelector("[data-field=query]")?.focus();
-    if (act === "pick") {
-      this.shadowRoot.querySelector(".logger")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-    }
   }
 
   _input(event) {
     const { field } = event.target.dataset;
-    if (field.startsWith("meal-")) {
-      this._ui.meal[field.slice(5)] = event.target.value;
-    } else if (field === "query") {
+    if (field === "query") {
       this._ui.query = event.target.value;
       this._filter();
     } else if (field === "minutes" || field === "distance") {
@@ -326,13 +319,13 @@ class GymTrackerCard extends HTMLElement {
 
   /* Rest timer: time since the latest set, shown for up to 15 minutes. */
   _tick() {
-    const el = this.shadowRoot.querySelector(".rest");
-    if (!el) return;
     const last = this._data?.sets.at(-1);
     const secs = last ? Math.floor((Date.now() - new Date(last.ts)) / 1000) : -1;
-    el.hidden = secs < 0 || secs > 900 || last.id === this._ui.restStopped;
-    el.querySelector("b").textContent =
-      `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`;
+    const off = secs < 0 || secs > 900 || last.id === this._ui.restStopped;
+    this.shadowRoot.querySelectorAll(".rest").forEach((el) => {
+      el.hidden = off;
+      el.querySelector("b").textContent = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`;
+    });
   }
 
   /* Daily statistics are fetched when the tab needs them and kept for five minutes. */
@@ -358,75 +351,29 @@ class GymTrackerCard extends HTMLElement {
     if (!this.isConnected) return;
     const ui = this._ui;
     const body = this._data
-      ? ui.tab === "log" ? this._inputView() : this._statsView()
+      ? ui.tab === "log" ? this._logView() : this._statsView()
       : `<div class="empty">${ui.error ? "" : "Đang tải…"}</div>`;
-    const typing = this.shadowRoot.activeElement?.dataset.field === "query";
-    this.shadowRoot.innerHTML = `<style>${STYLE}</style>
-      <div class="app">
-        ${this._data ? this._header() : ""}
-        ${ui.error ? `<div class="error">${esc(ui.error)}</div>` : ""}
-        ${body}
-      </div>`;
+    const error = ui.error ? `<div class="error">${esc(ui.error)}</div>` : "";
+    const field = this.shadowRoot.activeElement?.dataset.field;
+    this._app.innerHTML = `${this._data ? this._header() : ""}${error}${body}`;
+
+    let content = "";
+    if (this._data && ui.selected && this._exercise(ui.selected)) content = this._logger();
+    else if (this._data && ui.day) content = this._dayPanel(ui.day);
+    const sheet = this._drawer.firstElementChild;
+    const scroll = sheet.scrollTop;
+    sheet.innerHTML = content && error + content;
+    if (content && !this._drawer.open) {
+      this._drawer.showModal();
+      sheet.scrollTop = 0;
+      // Do not pop up the keyboard by focusing the first input.
+      this._drawer.focus();
+    } else if (!content && this._drawer.open) this._drawer.close();
+    else sheet.scrollTop = scroll;
+
     this._filter();
-    if (typing) this.shadowRoot.querySelector("[data-field=query]")?.focus();
+    if (field) this.shadowRoot.querySelector(`[data-field="${field}"]`)?.focus();
     this._tick();
-  }
-
-  _inputView() {
-    const ui = this._ui;
-    const switcher = `<div class="ranges">${[["train", "mdi:dumbbell", "Tập luyện"], ["food", "mdi:food-apple-outline", "Ăn uống"]]
-      .map(([id, icon, name]) => `<button class="chip ${ui.input === id ? "on" : ""}" data-act="input" data-value="${id}"><ha-icon icon="${icon}"></ha-icon>${name}</button>`)
-      .join("")}</div>`;
-    return switcher + (ui.input === "train" ? this._logView() : this._foodView());
-  }
-
-  _foodView() {
-    if (!this._data.intake)
-      return `<div class="panel empty">Phần ăn uống sẽ hoạt động sau khi khởi động lại Home Assistant.</div>`;
-    const ui = this._ui;
-    const today = this._data.intake.filter((i) => i.date === iso(new Date()));
-    const water = today.reduce((t, i) => t + (i.ml || 0), 0);
-    const phone = healthEntities(this._hass, this._config.health).water;
-    const fromPhone = Math.max(0, Number(this._hass.states[phone]?.state) || 0);
-    const meals = today.filter((i) => i.kind === "meal");
-    return `<div class="food">
-      <div class="panel">
-        <h3><ha-icon icon="mdi:cup-water"></ha-icon> Nước hôm nay</h3>
-        <div class="value">${num(water + fromPhone)}<span>ml</span></div>
-        <div class="label">Ghi ở đây ${num(water)} ml${phone ? ` · từ điện thoại ${num(fromPhone)} ml` : ""}</div>
-        <div class="quick">${[150, 250, 350, 500].map((ml) => `<button data-act="water" data-value="${ml}">+${ml}</button>`).join("")}</div>
-        ${this._intakeChips(today.filter((i) => i.kind === "water"))}
-      </div>
-      <div class="panel form">
-        <h3><ha-icon icon="mdi:silverware-fork-knife"></ha-icon> Thêm bữa ăn</h3>
-        <div class="quick">${["Bữa sáng", "Bữa trưa", "Bữa tối", "Ăn phụ"]
-          .map((n) => `<button class="${ui.meal.name === n ? "on" : ""}" data-act="meal-name" data-value="${n}">${n}</button>`)
-          .join("")}</div>
-        <input data-field="meal-name" maxlength="120" placeholder="Ăn gì? Ví dụ: cơm gà, sữa whey" value="${esc(ui.meal.name)}">
-        <div class="pair">
-          <input data-field="meal-kcal" inputmode="decimal" placeholder="kcal (tùy chọn)" value="${esc(ui.meal.kcal)}">
-          <input data-field="meal-protein" inputmode="decimal" placeholder="protein g (tùy chọn)" value="${esc(ui.meal.protein)}">
-        </div>
-        <button class="primary" data-act="save-meal">Lưu bữa ăn</button>
-      </div>
-      <div class="panel">
-        <h3><ha-icon icon="mdi:food-outline"></ha-icon> Đã ăn hôm nay</h3>
-        ${meals.length ? this._mealRows(meals) : `<div class="empty">Chưa ghi bữa nào.</div>`}
-      </div>
-    </div>`;
-  }
-
-  _intakeChips(items) {
-    return items.length
-      ? `<div class="sets">${items.map((i) => `<span>${i.ts.slice(11, 16)} · ${num(i.ml)} ml<button data-act="delete-intake" data-value="${i.id}">✕</button></span>`).join("")}</div>`
-      : "";
-  }
-
-  _mealRows(meals) {
-    return meals
-      .map((m) => `<div class="meal"><div><b>${esc(m.name)}</b><small>${m.ts.slice(11, 16)}${m.kcal ? ` · ${num(m.kcal)} kcal` : ""}${m.protein ? ` · ${num(m.protein)} g protein` : ""}</small></div>
-        <button class="icon" data-act="delete-intake" data-value="${m.id}" title="Xóa"><ha-icon icon="mdi:close"></ha-icon></button></div>`)
-      .join("");
   }
 
   _statsView() {
@@ -439,20 +386,21 @@ class GymTrackerCard extends HTMLElement {
       range: ui.range,
       selected: ui.day,
       trained,
-      dayDetail: ui.day ? this._dayPanel(ui.day) : "",
     }) + this._historyView();
   }
 
   _dayPanel(day) {
     const sets = this._data.sets.filter((s) => s.date === day);
-    const intake = (this._data.intake || []).filter((i) => i.date === day);
-    const water = intake.reduce((t, i) => t + (i.ml || 0), 0);
-    const meals = intake.filter((i) => i.kind === "meal");
-    return `<div class="panel wide">
-      <h3><ha-icon icon="mdi:calendar-search"></ha-icon> ${dayLabel(day)}<button class="icon close" data-act="day" data-value="${day}"><ha-icon icon="mdi:close"></ha-icon></button></h3>
-      ${sets.length ? this._sessionRows(sets, false) : `<div class="label">Không tập.</div>`}
-      ${water ? `<div class="label">Nước đã ghi: ${num(water)} ml</div>` : ""}
-      ${meals.length ? this._mealRows(meals) : ""}
+    const values = METRICS.filter((m) => this._health?.[m.key]?.has(day)).map(
+      (m) => `<div><ha-icon icon="${m.icon}"></ha-icon><span>${m.name}</span><b>${num(Math.round(this._health[m.key].get(day) * 10) / 10)} ${m.unit}</b></div>`
+    );
+    return `<div class="panel">
+      <div class="head">
+        <div><h2>${dayLabel(day)}</h2><p>${sets.length ? `${new Set(sets.map((s) => s.exercise_id)).size} bài · ${sets.length} set` : "Không tập"}</p></div>
+        <button class="icon" data-act="close" title="Đóng"><ha-icon icon="mdi:close"></ha-icon></button>
+      </div>
+      ${this._sessionRows(sets, true)}
+      ${values.length ? `<div class="label">Sức khỏe trong ngày</div><div class="facts">${values.join("")}</div>` : ""}
     </div>`;
   }
 
@@ -492,7 +440,7 @@ class GymTrackerCard extends HTMLElement {
       .join("");
     const tiles = list
       .map((e) => {
-        const g = GROUPS[e.group];
+        const g = GROUPS[e.group] || GROUPS.core;
         const history = this._history(e.id);
         const last = history.at(-1);
         const done = history.filter((s) => s.date === iso(new Date())).length;
@@ -520,11 +468,6 @@ class GymTrackerCard extends HTMLElement {
         </div>
         ${ui.adding ? this._addForm() : ""}
       </section>
-      <aside>
-        ${ui.selected && this._exercise(ui.selected) ? this._logger() : ""}
-        ${this._todayPanel()}
-        ${this._lastPanel()}
-      </aside>
     </main>`;
   }
 
@@ -542,7 +485,7 @@ class GymTrackerCard extends HTMLElement {
   _logger() {
     const ui = this._ui;
     const e = this._exercise(ui.selected);
-    const g = GROUPS[e.group];
+    const g = GROUPS[e.group] || GROUPS.core;
     const history = this._history(e.id);
     const today = history.filter((s) => s.date === iso(new Date()));
     const previous = this._previous(history);
@@ -563,6 +506,7 @@ class GymTrackerCard extends HTMLElement {
       <div class="head">
         <span class="badge large">${figure(e)}</span>
         <div><h2>${esc(e.name)}</h2><p>${g.name}</p></div>
+        <button class="pill rest" data-act="stop-rest" title="Dừng đếm" hidden><ha-icon icon="mdi:timer-outline"></ha-icon><div><span>Đang nghỉ</span><b></b></div></button>
         <button class="icon" data-act="hide" data-value="${esc(e.id)}" title="Ẩn bài tập"><ha-icon icon="mdi:eye-off-outline"></ha-icon></button>
         <button class="icon" data-act="close" title="Đóng"><ha-icon icon="mdi:close"></ha-icon></button>
       </div>
@@ -661,32 +605,18 @@ class GymTrackerCard extends HTMLElement {
       .join("");
   }
 
-  _todayPanel() {
-    const today = this._data.sets.filter((s) => s.date === iso(new Date()));
-    return `<div class="panel">
-      <h3><ha-icon icon="mdi:calendar-today"></ha-icon> Buổi hôm nay</h3>
-      ${today.length ? this._sessionRows(today, true) : `<div class="empty">Chọn một bài tập để ghi set đầu tiên.</div>`}
-    </div>`;
-  }
-
-  _lastPanel() {
-    const previous = this._previous(this._data.sets);
-    if (!previous.date) return "";
-    return `<div class="panel">
-      <h3><ha-icon icon="mdi:history"></ha-icon> Buổi gần nhất · ${dayLabel(previous.date)}</h3>
-      ${this._sessionRows(previous.sets, false)}
-    </div>`;
-  }
-
   _historyView() {
     const days = [...groupBy(this._data.sets, "date")].sort(([a], [b]) => b.localeCompare(a)).slice(0, 30);
     if (!days.length) return `<div class="panel empty">Chưa có buổi tập nào.</div>`;
     return `<h2 class="section">Lịch sử tập luyện</h2><div class="history">${days
-      .map(([date, sets]) => `<div class="panel">
-        <h3><ha-icon icon="mdi:calendar-check"></ha-icon> ${dayLabel(date)}
-          <small>${new Set(sets.map((s) => s.exercise_id)).size} bài · ${sets.length} set</small></h3>
-        ${this._sessionRows(sets, true)}
-      </div>`)
+      .map(([date, sets]) => {
+        const exercises = [...groupBy(sets, "exercise_id").keys()].map((id) => this._exercise(id));
+        return `<button class="panel session" data-act="day" data-value="${date}">
+          <h3><ha-icon icon="mdi:calendar-check"></ha-icon> ${dayLabel(date)}
+            <small>${exercises.length} bài · ${sets.length} set</small></h3>
+          <span class="thumbs">${exercises.map((e) => `<span class="badge">${figure(e)}</span>`).join("")}</span>
+        </button>`;
+      })
       .join("")}</div>`;
   }
 }
@@ -724,8 +654,7 @@ nav button { border-radius:999px; padding:7px 20px; display:flex; gap:8px; align
 nav button.on { background:var(--soft); color:var(--primary-text-color); }
 nav button.on ha-icon { color:var(--blue); }
 
-main { display:grid; gap:14px; grid-template-columns:minmax(0,1fr); }
-aside { display:flex; flex-direction:column; gap:14px; min-width:0; }
+main { min-width:0; }
 .picker { min-width:0; }
 .chips { display:flex; gap:8px; overflow-x:auto; padding:2px 0 8px; scrollbar-width:none; }
 .chip { flex:none; display:flex; align-items:center; gap:6px; height:34px; padding:0 14px; border-radius:999px; font-size:13px; font-weight:500; box-shadow:none; }
@@ -753,14 +682,6 @@ td:first-child { text-align:left; padding-left:0; }
 td b { font-weight:500; }
 td em { font-style:normal; color:var(--dim); font-size:11px; }
 td.wait { color:var(--dim); font-size:12px; }
-.food { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr)); gap:14px; align-items:start; }
-.food .form { margin-top:0; }
-.pair { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-.pair input { min-width:0; }
-.meal { display:flex; align-items:center; gap:8px; }
-.meal div { flex:1; min-width:0; }
-.meal b { display:block; font-weight:500; font-size:14px; }
-.meal small { color:var(--dim); font-size:12px; }
 .section { padding:8px 4px 0; color:var(--dim); }
 h3 .close { margin-left:auto; }
 .filters { display:flex; gap:8px; align-items:flex-start; }
@@ -780,13 +701,15 @@ h3 .close { margin-left:auto; }
 .quick.distance input { flex:2; min-width:0; text-align:center; border-radius:999px; background:var(--soft); font-size:18px; }
 .badge { flex:none; width:52px; height:52px; border-radius:14px; display:grid; place-items:center; background:var(--muted); color:var(--dim); }
 .tile.on .badge, .logger .badge { color:var(--blue); }
+.session { text-align:left; width:100%; }
+.thumbs { display:flex; flex-wrap:wrap; gap:6px; }
+.thumbs .badge { width:44px; height:44px; }
 .text { display:flex; flex-direction:column; min-width:0; flex:1; }
 .name { font-weight:500; font-size:14px; line-height:1.3; }
 .meta { font-size:12.5px; color:var(--dim); }
 .done { flex:none; min-width:22px; height:22px; border-radius:99px; background:var(--orange); color:#fff; font-size:11.5px; font-weight:600; display:grid; place-items:center; }
 .tile.add { border-style:dashed; border-color:var(--gp-outline, var(--divider-color)); box-shadow:none; color:var(--dim); }
 
-.panel.wide { scroll-margin-top:72px; }
 .panel { border-radius:var(--border-radius, 18px); padding:22px 24px; display:flex; flex-direction:column; gap:14px; }
 .form { margin-top:10px; }
 .form input { padding:12px 16px; border-radius:14px; background:var(--soft); width:100%; }
@@ -830,17 +753,32 @@ h3 small { margin-left:auto; font-weight:400; font-size:12.5px; color:var(--dim)
 .row > div { flex:1; min-width:0; display:flex; flex-direction:column; gap:8px; }
 .title { display:flex; justify-content:space-between; gap:8px; font-weight:500; font-size:14px; }
 .title b { font-weight:500; font-variant-numeric:tabular-nums; }
+.drawer { position:fixed; inset:0 0 0 auto; margin:0; width:min(460px,100vw); max-width:100vw; height:100dvh; max-height:100dvh;
+  border:0; padding:0; color:var(--primary-text-color); font-family:var(--font-family, var(--ha-font-family-body, inherit));
+  background:var(--card-background-color, #fff); box-shadow:-12px 0 40px rgba(0,0,0,.25); overflow:hidden; outline:none; }
+.drawer[open] { animation:from-right .22s ease-out; }
+.drawer::backdrop { background:var(--gp-scrim, rgba(0,0,0,.45)); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px); }
+.sheet { height:100%; overflow-y:auto; overscroll-behavior:contain; padding-bottom:env(safe-area-inset-bottom); }
+.sheet .panel { border:0; box-shadow:none; background:none; -webkit-backdrop-filter:none; backdrop-filter:none; padding-top:calc(18px + env(safe-area-inset-top)); }
+.sheet .error { margin:12px; }
+.head .pill.rest { height:34px; }
+.facts div { display:flex; align-items:center; gap:10px; padding:9px 0; border-top:1px solid var(--line); font-size:13.5px; }
+.facts ha-icon { color:var(--dim); --mdc-icon-size:18px; }
+.facts span { flex:1; }
+.facts b { font-weight:500; font-variant-numeric:tabular-nums; }
+/* Phone: a sheet rising from the bottom. */
+@media (max-width:700px) {
+  .drawer { inset:auto 0 0 0; width:100vw; height:auto; max-height:92dvh; border-radius:26px 26px 0 0; }
+  .drawer[open] { animation:from-bottom .22s ease-out; }
+  .sheet { height:auto; max-height:92dvh; }
+  .sheet .panel { padding-top:18px; }
+}
+@keyframes from-right { from { transform:translateX(100%); } }
+@keyframes from-bottom { from { transform:translateY(100%); } }
 .history { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr)); gap:14px; align-items:start; }
 .empty { color:var(--dim); font-size:14px; text-align:center; padding:14px; }
 .error { border:1px solid var(--error-color); color:var(--error-color); border-radius:16px; padding:12px 16px; font-size:14px; }
 
-/* Phone: open exercise first, then the picker, then the session summaries. */
-@container (max-width:859px) {
-  main { display:flex; flex-direction:column; }
-  aside { display:contents; }
-  aside .logger { order:-1; scroll-margin-top:72px; }
-  aside .panel:not(.logger) { order:1; }
-}
 @container (max-width:520px) {
   .tiles { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .tile { gap:10px; padding:10px; }
@@ -849,9 +787,6 @@ h3 small { margin-left:auto; font-weight:400; font-size:12.5px; color:var(--dim)
   .meta { font-size:11.5px; }
   .done { position:absolute; top:-4px; right:-2px; }
   .panel { padding:18px 16px; }
-}
-@container (min-width:860px) {
-  main { grid-template-columns:minmax(0,1fr) 420px; align-items:start; }
 }
 `;
 

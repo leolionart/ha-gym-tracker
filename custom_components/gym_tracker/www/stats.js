@@ -119,7 +119,7 @@ function comparePanel(health, days, trained) {
   </div>`;
 }
 
-export function statsView({ health, entities, loading, range, selected, trained, dayDetail }) {
+export function statsView({ health, entities, loading, range, selected, trained, }) {
   const days = lastDays(range);
   const ranges = `<div class="ranges">${[7, 30, 90]
     .map((n) => `<button class="chip ${n === range ? "on" : ""}" data-act="range" data-value="${n}">${n} ngày</button>`)
@@ -132,5 +132,5 @@ export function statsView({ health, entities, loading, range, selected, trained,
     body = `<div class="metrics">${METRICS.filter((m) => health?.[m.key])
       .map((m) => metricCard(m, health[m.key], days, trained, selected))
       .join("")}</div>${comparePanel(health || {}, days, trained)}`;
-  return `${ranges}${dayDetail}${body}`;
+  return `${ranges}${body}`;
 }
