@@ -8,7 +8,7 @@ notes="${1:?Usage: scripts/release.sh \"what changed\"}"
 host="${HA_HOST:-root@homeassistant.local}"
 dir=custom_components/gym_tracker
 
-node --check "$dir/www/gym-tracker-card.js"
+for file in "$dir"/www/*.js; do node --check "$file"; done
 python3 -c 'import ast,pathlib,sys; [ast.parse(p.read_text(), str(p)) for p in pathlib.Path(sys.argv[1]).glob("*.py")]' "$dir"
 
 version=$(python3 - "$dir/manifest.json" "$notes" <<'PY'

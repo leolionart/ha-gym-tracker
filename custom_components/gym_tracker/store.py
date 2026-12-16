@@ -25,6 +25,7 @@ class GymStore:
         stored = await self._store.async_load()
         if stored:
             self.data = stored
+        self.data.setdefault("intake", [])
         # Add built-in exercises that appeared in a newer version.
         known = {e["id"] for e in self.data["exercises"]}
         names = {e["name"].casefold() for e in self.data["exercises"]}
@@ -86,6 +87,30 @@ class GymStore:
         self.data["sets"].append(entry)
         await self._async_changed()
         return entry
+
+    async def async_log_intake(self, kind: str, **values) -> dict:
+        if kind == "water" and not values.get("ml"):
+            raise HomeAssistantError("Water needs an amount")
+        if kind == "meal" and not values.get("name", "").strip():
+            raise HomeAssistantError("Meal needs a name")
+        now = dt_util.now()
+        entry = {
+            "id": uuid.uuid4().hex,
+            "kind": kind,
+            **values,
+            "date": now.date().isoformat(),
+            "ts": now.isoformat(timespec="seconds"),
+        }
+        self.data["intake"].append(entry)
+        await self._async_changed()
+        return entry
+
+    async def async_delete_intake(self, intake_id: str) -> None:
+        kept = [i for i in self.data["intake"] if i["id"] != intake_id]
+        if len(kept) == len(self.data["intake"]):
+            raise HomeAssistantError("Entry not found")
+        self.data["intake"] = kept
+        await self._async_changed()
 
     async def async_delete_set(self, set_id: str) -> None:
         kept = [s for s in self.data["sets"] if s["id"] != set_id]

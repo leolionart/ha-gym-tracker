@@ -22,6 +22,23 @@ title: Gym   # tùy chọn
 
 Card dùng màu và bo góc của theme đang chọn.
 
+## Thống kê sức khỏe
+
+Tab **Thống kê** đọc thống kê dài hạn của recorder. Card tự nhận các sensor HealthKit của app
+Home Assistant trên iPhone nếu chỉ có một máy gửi `*_health_steps`; nếu không, khai báo:
+
+```yaml
+type: custom:gym-tracker-card
+health:
+  steps: sensor.my_phone_health_steps
+  active_energy: sensor.my_phone_active_energy
+  sleep: sensor.my_phone_sleep_duration        # phút
+  weight: sensor.my_phone_weight
+  resting_heart_rate: sensor.my_phone_resting_heart_rate
+  hrv: sensor.my_phone_heart_rate_variability
+  water: sensor.my_phone_water                 # ml
+```
+
 ## Dữ liệu
 
 - Lưu tại `/config/.storage/gym_tracker`, nằm trong bản backup của Home Assistant.
