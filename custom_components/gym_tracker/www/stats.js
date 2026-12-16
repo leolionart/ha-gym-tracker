@@ -222,7 +222,7 @@ function todayPanel(health, trained, goals) {
   const add = (m, state, title, note) => rows.push(`<div class="insight ${state}">
     <ha-icon icon="${m.icon}"></ha-icon><div><b>${title}</b><span>${note}</span></div></div>`);
   const why = (bad) => {
-    const list = reasons(health, today, trained, goals).filter((r) => r.good !== bad ? r.good === null : true).map((r) => r.text);
+    const list = reasons(health, today, trained, goals).filter((r) => r.good === null || r.good === !bad).map((r) => r.text);
     return list.length ? `Có thể liên quan: ${list.join(", ")}.` : "Chưa thấy yếu tố nào rõ trong dữ liệu.";
   };
 

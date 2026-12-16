@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.1
+
+- Sửa mục Hôm nay: nêu đúng yếu tố liên quan đến chỉ số bất thường
+- Các thẻ thống kê và lịch sử cao bằng nhau, biểu đồ tự giãn lấp phần trống
+
 ## 1.5.0
 
 - Mỗi chỉ số một kiểu biểu đồ: cột có mục tiêu, miền, giấc ngủ theo giai đoạn, đường xu hướng, vùng mức thường, khoảng nhịp tim, vòng nước, lịch chuyên cần, chấm tương quan.
