@@ -178,7 +178,7 @@ function waterRing(map, goal, days) {
   const today = map.get(days.at(-1)) || 0, part = Math.min(1, today / goal), c = 2 * Math.PI * 34;
   return `<div class="water">
     <svg viewBox="0 0 90 90"><circle class="track" cx="45" cy="45" r="34"/>
-      <circle class="done-ring" cx="45" cy="45" r="34" stroke-dasharray="${part * c} ${c}" transform="rotate(-90 45 45)"/>
+      ${part ? `<circle class="done-ring" cx="45" cy="45" r="34" stroke-dasharray="${part * c} ${c}" transform="rotate(-90 45 45)"/>` : ""}
       <text x="45" y="50">${Math.round(part * 100)}%</text></svg>
     <div class="drops">${days.slice(-28).map((d) => {
       const share = Math.min(1, (map.get(d) || 0) / goal);
@@ -297,8 +297,8 @@ function scatter(health) {
   if (points.length < 5) return "";
   const m = metric(key), [x0, x1] = bounds(points.map((p) => p[0])), [y0, y1] = bounds(points.map((p) => p[1]));
   return `<div class="panel"><h3><ha-icon icon="mdi:chart-scatter-plot"></ha-icon> Ngủ và ${key === "hrv" ? "HRV" : "nhịp tim nghỉ"}<small>${points.length} đêm</small></h3>
-    <svg class="scatter" viewBox="0 0 300 160">${points.map(([x, y, d]) =>
-      `<circle cx="${12 + ((x - x0) / (x1 - x0)) * 276}" cy="${148 - ((y - y0) / (y1 - y0)) * 136}" r="5" data-act="day" data-value="${d}"><title>${short(d)}: ${fmt(x)} giờ, ${fmt(y)} ${m.unit}</title></circle>`).join("")}</svg>
+    <svg class="scatter" viewBox="0 0 300 108">${points.map(([x, y, d]) =>
+      `<circle cx="${12 + ((x - x0) / (x1 - x0)) * 276}" cy="${99 - ((y - y0) / (y1 - y0)) * 90}" r="4" data-act="day" data-value="${d}"><title>${short(d)}: ${fmt(x)} giờ, ${fmt(y)} ${m.unit}</title></circle>`).join("")}</svg>
     <div class="axis"><span>${fmt(x0)} giờ ngủ</span><span>${fmt(x1)} giờ</span></div>
     <div class="label">Mỗi chấm là một đêm; càng cao thì ${m.name} càng lớn.</div></div>`;
 }

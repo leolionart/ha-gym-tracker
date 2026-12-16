@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.2
+
+- Thu gọn biểu đồ Ngủ và HRV cho cân với thẻ bên cạnh; vòng nước không còn chấm thừa khi 0%
+
 ## 1.5.1
 
 - Sửa mục Hôm nay: nêu đúng yếu tố liên quan đến chỉ số bất thường
