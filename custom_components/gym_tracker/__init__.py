@@ -19,8 +19,7 @@ from .const import DOMAIN, GROUPS, SIGNAL_UPDATE
 from .store import GymStore
 
 PLATFORMS = [Platform.SENSOR]
-CARD_URL = f"/{DOMAIN}_static/gym-tracker-card.js"
-CARD_VERSION = "1.3.0"
+STATIC_URL = f"/{DOMAIN}_static"
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 WEIGHT = vol.All(vol.Coerce(float), vol.Range(min=0, max=500))
@@ -37,11 +36,11 @@ VALUES = {
 
 async def async_setup(hass: HomeAssistant, config) -> bool:
     """Register the card, websocket commands and service once."""
-    card = Path(__file__).parent / "www" / "gym-tracker-card.js"
     await hass.http.async_register_static_paths(
-        [StaticPathConfig(CARD_URL, str(card), False)]
+        [StaticPathConfig(STATIC_URL, str(Path(__file__).parent / "www"), False)]
     )
-    add_extra_js_url(hass, f"{CARD_URL}?v={CARD_VERSION}")
+    # The loader imports the card with a fresh URL, so card edits only need a page reload.
+    add_extra_js_url(hass, f"{STATIC_URL}/loader.js")
 
     for command in (ws_subscribe, ws_log_set, ws_delete_set, ws_add_exercise, ws_hide_exercise):
         websocket_api.async_register_command(hass, command)

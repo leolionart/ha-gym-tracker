@@ -31,7 +31,16 @@ Card dùng màu và bo góc của theme đang chọn.
 
 ## Phát triển
 
-- Sửa file Python thì phải khởi động lại Home Assistant. Bài có sẵn mới sẽ tự được thêm vào dữ liệu.
-- Sửa card thì tăng `CARD_VERSION` trong `__init__.py` để trình duyệt tải lại.
+Sửa trên máy rồi chạy:
+
+```bash
+scripts/release.sh "mô tả thay đổi"
+```
+
+Script kiểm tra cú pháp, tăng số patch trong `manifest.json`, chép lên `/config` qua SSH
+(`HA_HOST`, mặc định `root@homeassistant.local`), commit, push và tạo GitHub Release cùng số version.
+
+- Chỉ sửa card (`www/`): tải lại trang là thấy.
+- Sửa file Python: phải khởi động lại Home Assistant; script sẽ báo khi cần.
+- Bài có sẵn mới được tự thêm vào dữ liệu khi khởi động.
 - Hình minh họa nằm trong `POSES` của `www/gym-tracker-card.js`.
-- Phát hành: tăng `version` trong `manifest.json`, rồi tạo GitHub Release `vX.Y.Z`.
