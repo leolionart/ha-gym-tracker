@@ -1,0 +1,37 @@
+# Gym Tracker cho Home Assistant
+
+Ghi và xem lại buổi tập Gym ngay trên dashboard: chọn bài, chỉnh mức tạ và reps, lưu từng set.
+
+- Hơn 30 bài có sẵn kèm hình minh họa, gồm cả cardio (phút, km). Tự thêm hoặc ẩn bài.
+- Tìm bài theo tên (gõ không dấu cũng được).
+- Buổi gần nhất, lịch sử, biểu đồ và kỷ lục từng bài.
+- Đồng hồ nghỉ giữa set, bấm vào để dừng.
+- Dữ liệu lưu trong Home Assistant, không cần dịch vụ ngoài.
+
+## Cài đặt qua HACS
+
+1. HACS → menu ⋮ → **Custom repositories** → thêm `https://github.com/leolionart/ha-gym-tracker`, loại **Integration**.
+2. Tải **Gym Tracker**, rồi khởi động lại Home Assistant.
+3. Cài đặt → Thiết bị & dịch vụ → Thêm tích hợp → **Gym Tracker**.
+4. Tạo view kiểu *Panel* với một card (card tự đăng ký, không cần khai báo resource):
+
+```yaml
+type: custom:gym-tracker-card
+title: Gym   # tùy chọn
+```
+
+Card dùng màu và bo góc của theme đang chọn.
+
+## Dữ liệu
+
+- Lưu tại `/config/.storage/gym_tracker`, nằm trong bản backup của Home Assistant.
+- Dùng chung cho mọi tài khoản (không tách theo người).
+- `sensor.gym_last_workout`: ngày tập gần nhất, kèm thuộc tính `sets`, `volume_kg`, `top_weight_kg`, `cardio_minutes`, `cardio_km`.
+- Service `gym_tracker.log_set`: `exercise` cùng `weight`, `reps` (tạ) hoặc `minutes`, `distance` (cardio).
+
+## Phát triển
+
+- Sửa file Python thì phải khởi động lại Home Assistant. Bài có sẵn mới sẽ tự được thêm vào dữ liệu.
+- Sửa card thì tăng `CARD_VERSION` trong `__init__.py` để trình duyệt tải lại.
+- Hình minh họa nằm trong `POSES` của `www/gym-tracker-card.js`.
+- Phát hành: tăng `version` trong `manifest.json`, rồi tạo GitHub Release `vX.Y.Z`.

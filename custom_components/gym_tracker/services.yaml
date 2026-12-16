@@ -1,0 +1,27 @@
+log_set:
+  name: Ghi set tập
+  description: Ghi một set vào nhật ký tập.
+  fields:
+    exercise:
+      name: Bài tập
+      description: Tên hoặc id bài tập.
+      required: true
+      example: Bench Press
+      selector:
+        text:
+    weight:
+      name: Mức tạ (kg)
+      selector:
+        number: {min: 0, max: 500, step: 0.5, unit_of_measurement: kg, mode: box}
+    reps:
+      name: Số reps
+      selector:
+        number: {min: 1, max: 200, mode: box}
+    minutes:
+      name: Số phút (cardio)
+      selector:
+        number: {min: 1, max: 600, unit_of_measurement: phút, mode: box}
+    distance:
+      name: Quãng đường km (cardio)
+      selector:
+        number: {min: 0, max: 500, step: 0.1, unit_of_measurement: km, mode: box}

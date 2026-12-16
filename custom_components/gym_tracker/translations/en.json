@@ -1,0 +1,6 @@
+{
+  "config": {
+    "step": {"user": {"title": "Gym Tracker", "description": "Add the workout log to Home Assistant."}},
+    "abort": {"single_instance_allowed": "Gym Tracker is already set up."}
+  }
+}
