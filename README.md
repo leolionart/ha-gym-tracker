@@ -41,6 +41,17 @@ health:
   water: sensor.my_phone_water                 # ml
 ```
 
+Mục tiêu mặc định là ngủ 7 giờ, uống 2500 ml, đi 8000 bước; đổi bằng:
+
+```yaml
+goals:
+  sleep: 7
+  water: 2500
+  steps: 8000
+```
+
+Các so sánh là tương quan trên dữ liệu của bạn, không phải kết luận y khoa.
+
 ## Dữ liệu
 
 - Lưu tại `/config/.storage/gym_tracker`, nằm trong bản backup của Home Assistant.

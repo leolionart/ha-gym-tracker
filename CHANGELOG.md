@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.0
+
+- Mỗi chỉ số một kiểu biểu đồ: cột có mục tiêu, miền, giấc ngủ theo giai đoạn, đường xu hướng, vùng mức thường, khoảng nhịp tim, vòng nước, lịch chuyên cần, chấm tương quan.
+- Mục "Hôm nay" nhận xét từng chỉ số và các yếu tố có thể liên quan.
+- So sánh ảnh hưởng của giấc ngủ, nước, vận động và tập tạ.
+
 ## 1.4.1
 
 - Bỏ phần ghi nước và bữa ăn: dữ liệu sức khỏe được ghi trong app Sức khỏe trên điện thoại, card chỉ hiển thị.
