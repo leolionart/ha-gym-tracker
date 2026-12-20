@@ -2,7 +2,8 @@
 
 Ghi và xem lại buổi tập Gym ngay trên dashboard: chọn bài, chỉnh mức tạ và reps, lưu từng set.
 
-- Hơn 30 bài có sẵn kèm hình minh họa, gồm cả cardio (phút, km). Tự thêm hoặc ẩn bài.
+- Hơn 120 bài có sẵn (các bài phổ biến ở gym: tạ đòn, tạ đơn, cable, máy, tạ thân mình), gồm cả cardio (phút, km). Tự thêm hoặc ẩn bài.
+- Mọi bài đều có hình người que 2D chuyển động, nền trong suốt, theo màu của theme, ngay trong màn hình ghi set.
 - Tìm bài theo tên (gõ không dấu cũng được).
 - Buổi gần nhất, lịch sử, biểu đồ và kỷ lục từng bài.
 - Đồng hồ nghỉ giữa set, bấm vào để dừng.
@@ -85,5 +86,12 @@ Script kiểm tra cú pháp, tăng số patch trong `manifest.json`, chép lên 
 
 - Chỉ sửa card (`www/`): tải lại trang là thấy.
 - Sửa file Python: phải khởi động lại Home Assistant; script sẽ báo khi cần.
-- Bài có sẵn mới được tự thêm vào dữ liệu khi khởi động.
-- Hình minh họa nằm trong `POSES` của `www/gym-tracker-card.js`.
+- Bài có sẵn nằm trong `exercises.json`, được đọc lại mỗi lần tích hợp khởi tạo, nên thêm bài
+  **không cần khởi động lại**: chép file lên `/config` rồi vào
+  Cài đặt → Thiết bị & dịch vụ → Gym Tracker → ⋮ → **Tải lại**. Thẻ đang mở tự cập nhật.
+- Bài mới chỉ được thêm vào dữ liệu nếu chưa có bài trùng id hoặc trùng tên; bài đã có không bị sửa
+  (riêng mức tạ khởi điểm của bài chưa có set nào được cập nhật theo `exercises.json`).
+- Hình người que tự vẽ nằm trong `www/figures.js`: mỗi động tác (`MOTIONS`) là hai tư thế (góc khớp) hoặc một
+  hàm theo pha; `MAP` gán id bài tập vào động tác. Bài tự thêm dùng động tác mặc định của nhóm cơ. Thêm hình:
+  thêm động tác vào `MOTIONS` rồi gán id trong `MAP` (chỉ cần tải lại trang).
+- Kiểm tra tính nhất quán: `python3 -m unittest discover tests` (phần kiểm tra hình cần `node`).

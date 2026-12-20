@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.8.0 - 2026-12-20
+
+- Bổ sung **icon tĩnh (`128×128` WebP, tổng `~210 KB`) và hình động riêng (`360×360` WebP, tổng `~9.7 MB`)** cho toàn bộ **122/122 bài tập** (gồm 121 bài có sẵn + bài `Jump Squat` mới đưa vào `exercises.json`), lưu cục bộ trong `www/media/` nên tải tức thì trong LAN/offline.
+- Phân biệt rõ ràng từng biến thể từng bị dùng chung hình cũ (đặc biệt nhóm squat: `Hack Squat` đệm trượt nghiêng, `Smith Machine Squat` khung ray thẳng, `Front Squat` đòn trước ngực, `Squat` tự do, `Goblet Squat` ôm tạ đơn, `Jump Squat` bật nhảy).
+- Bài tập tự thêm có tên trùng slug (ví dụ `Jump Squat` đã tạo sẵn trong lịch sử) tự động khớp icon + hình động riêng mà không mất dữ liệu cũ; các bài custom lạ vẫn fallback về SVG `figures.js` (cũng đã tách riêng hình `hack_squat`, `smith_squat`, `front_squat`, `jump_squat`).
+- Hỗ trợ thêm từ khóa tìm kiếm tiếng Việt cho các biến thể squat và walking lunge (`đệm trượt nghiêng`, `khung ray thẳng đứng`, `squat nhảy`, `bước chùng chân`).
+- Nguồn ảnh/animation: 119 bài giải phẫu có tô đỏ nhóm cơ từ ExerciseGymGifsDB và 3 bài máy/thực địa (`Rowing Machine`, `Recumbent Bike`, `Sled Push`) từ `free-exercise-db` (Unlicense).
+
+## 1.7.0 - 2026-12-18
+
+- Thêm 89 bài tập có sẵn (tổng 121): ngực, lưng, vai, tay, chân, bụng và cardio, gồm các bài phổ biến nhất như Overhead Press, Pec Deck, Incline Dumbbell Curl, Lying Leg Curl, Barbell Lunge. Bài mới tự xuất hiện sau khi khởi động lại Home Assistant; có thể ẩn nếu không dùng.
+- Hình minh họa chuyển động 2D tự vẽ cho **mọi** bài: người que nhìn nghiêng cùng dụng cụ (tạ đòn, tạ đơn, cáp, ghế, máy), nền trong suốt, dùng màu của theme Home Assistant, chạy bằng SVG nên rất nhẹ (một file `www/figures.js`, không còn ảnh). Mỗi động tác là hai tư thế tính từ góc khớp (xương giữ nguyên độ dài khi chuyển động); khuỷu tay chỉ gập về phía trước và đầu gối chỉ gập ra sau, có test kiểm tra từng khung hình. Thay cho bản WebP mượn từ Open Exercise Figures (nền xám, lệch phong cách).
+- Danh sách bài có sẵn chuyển từ `const.py` sang `exercises.json` và được đọc lại mỗi lần khởi tạo: thêm bài chỉ cần chép file rồi **Tải lại** tích hợp, không cần khởi động lại Home Assistant. Hình thu nhỏ trong danh sách dùng cùng bộ hình.
+- Thêm bài Standing Cable Chest Press (đứng nắm hai tay cáp đẩy ra trước, khuỷu co); hình Pec Deck vẽ đúng động tác khép hai tay từ hai bên về trước ngực. Ô tìm kiếm hiểu thêm từ khoá tiếng Việt (ví dụ "đẩy cáp", "ép ngực", "bướm") qua `ALIASES` trong card.
+- Danh sách bài tập xếp theo mức hay tập: bài tập nhiều buổi nhất lên đầu (bằng nhau thì bài tập gần đây hơn lên trước), bài chưa tập giữ thứ tự cũ. Mỗi ô hiện mức tạ × số reps lần gần nhất; chọn bài là tự điền lại đúng mức tạ và reps đó.
+- Nâng các mức chọn nhanh: reps 8 / 10 / 12 / 15 / 20 / 25 (mặc định 12), nút tạ nhanh chạy từ −1 đến +3 bước (trước đó −2 đến +2), và mức tạ khởi điểm của các bài có sẵn tăng khoảng 50–60%. Bài chưa có set nào được cập nhật mức khởi điểm mới khi tải lại; bài đã có lịch sử giữ nguyên, thẻ lấy mức tạ gần nhất của bạn.
+- `tests/` kiểm tra danh sách bài hợp lệ và mọi bài đều có hình.
+
+## 1.6.1 - 2026-12-17
+
+- Drawer dùng nền kính của theme (`--ha-dialog-surface-background`, `--ha-dialog-surface-backdrop-filter`); không có theme thì giữ nền đặc như cũ.
+
 ## 1.6.0
 
 - Tùy chọn `tab: log|stats` để mỗi phần là một view riêng, dùng chung thanh tab của dashboard

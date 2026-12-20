@@ -13,7 +13,7 @@ from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, ServiceCall, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import config_validation as cv
-from homeassistant.helpers.dispatcher import async_dispatcher_connect
+from homeassistant.helpers.dispatcher import async_dispatcher_connect, async_dispatcher_send
 
 from .const import DOMAIN, GROUPS, SIGNAL_UPDATE
 from .store import GymStore
@@ -62,6 +62,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await store.async_load()
     entry.runtime_data = store
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    # Open cards stay subscribed across a reload; give them the refreshed exercises and animations.
+    async_dispatcher_send(hass, SIGNAL_UPDATE)
     return True
 
 
@@ -71,21 +73,26 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 @callback
 def _store(hass: HomeAssistant) -> GymStore:
-    entries = hass.config_entries.async_loaded_entries(DOMAIN)
-    if not entries:
-        raise HomeAssistantError("Gym Tracker is not set up")
-    return entries[0].runtime_data
+    # runtime_data is only present while an entry is set up (it is removed on unload).
+    for entry in hass.config_entries.async_entries(DOMAIN):
+        store = getattr(entry, "runtime_data", None)
+        if store is not None:
+            return store
+    raise HomeAssistantError("Gym Tracker is not set up")
 
 
 @websocket_api.websocket_command({vol.Required("type"): "gym_tracker/subscribe"})
 @callback
 def ws_subscribe(hass, connection, msg):
     """Send all data now and again after every change."""
-    store = _store(hass)
-
     @callback
     def push() -> None:
-        connection.send_message(websocket_api.event_message(msg["id"], store.snapshot()))
+        # Look the store up each time: a reload replaces it while this subscription lives on.
+        try:
+            snapshot = _store(hass).snapshot()
+        except HomeAssistantError:
+            return
+        connection.send_message(websocket_api.event_message(msg["id"], snapshot))
 
     connection.subscriptions[msg["id"]] = async_dispatcher_connect(hass, SIGNAL_UPDATE, push)
     connection.send_result(msg["id"])

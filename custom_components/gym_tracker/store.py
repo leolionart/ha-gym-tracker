@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 from copy import deepcopy
+import logging
+from pathlib import Path
 import uuid
 
 from homeassistant.core import HomeAssistant, callback
@@ -10,7 +12,10 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
-from .const import DEFAULT_EXERCISES, SIGNAL_UPDATE, STORAGE_KEY, STORAGE_VERSION
+from .catalog import load_catalog
+from .const import SIGNAL_UPDATE, STORAGE_KEY, STORAGE_VERSION
+
+_LOGGER = logging.getLogger(__name__)
 
 
 class GymStore:
@@ -25,16 +30,31 @@ class GymStore:
         stored = await self._store.async_load()
         if stored:
             self.data = stored
-        # Add built-in exercises that appeared in a newer version.
+        # Add built-in exercises that appeared in a newer version. exercises.json is read on every
+        # setup, so editing it and reloading the integration is enough (no restart).
+        try:
+            builtin = await self.hass.async_add_executor_job(
+                load_catalog, Path(__file__).parent
+            )
+        except ValueError as err:
+            _LOGGER.error("Built-in exercises not updated: %s", err)
+            builtin = []
         known = {e["id"] for e in self.data["exercises"]}
         names = {e["name"].casefold() for e in self.data["exercises"]}
-        new = [
-            {"id": i, "name": n, "group": g, "step": s, "start": w, "hidden": False}
-            for i, n, g, s, w in DEFAULT_EXERCISES
-            if i not in known and n.casefold() not in names
-        ]
+        new = [e for e in builtin if e["id"] not in known and e["name"].casefold() not in names]
+        # Raised default weights reach built-ins that were never used (no logged sets), so the
+        # lowest preset is not stuck at an old value. Exercises with history keep their own.
+        used = {s["exercise_id"] for s in self.data["sets"] if "exercise_id" in s}
+        fresh = {e["id"]: e for e in builtin}
+        changed = False
+        for e in self.data["exercises"]:
+            src = fresh.get(e["id"])
+            if src and e["id"] not in used and e.get("start") != src["start"]:
+                e["start"] = src["start"]
+                changed = True
         if new:
             self.data["exercises"].extend(new)
+        if new or changed:
             await self._store.async_save(self.data)
 
     @callback

@@ -1,6 +1,9 @@
 /* Gym Tracker card. Served and registered by the gym_tracker integration. */
 // Same cache-busting query as this file, so both are always the version on disk.
-const { statsView, healthEntities, loadHealth, METRICS } = await import(`./stats.js${new URL(import.meta.url).search}`);
+const MEDIA_QUERY = new URL(import.meta.url).search;
+const { statsView, healthEntities, loadHealth, METRICS } = await import(`./stats.js${MEDIA_QUERY}`);
+const { figure: drawFigure } = await import(`./figures.js${MEDIA_QUERY}`);
+const { MEDIA_IDS } = await import(`./media/index.js${MEDIA_QUERY}`);
 
 const GROUPS = {
   chest: { name: "Ngực", icon: "mdi:weight-lifter" },
@@ -11,55 +14,53 @@ const GROUPS = {
   core: { name: "Bụng", icon: "mdi:human" },
   cardio: { name: "Cardio", icon: "mdi:heart-pulse" },
 };
-const REPS = [5, 6, 8, 10, 12, 15];
-const MINUTES = [10, 15, 20, 30, 45, 60];
-/* Original pose drawings, 48x48. `b` = body, `e` = equipment (accent colour), h = head. */
-const POSES = {
-  bench_press: { h: [9, 28], b: "M14 31H28L36 30L39 43M18 31L22 24L18 17", e: "M6 36H36M10 36V43M32 36V43", w: [[18, 13, 6]] },
-  incline_db_press: { h: [9, 17], b: "M14 22L26 33L35 31L39 43M17 25L25 19L22 11", e: "M8 24L23 37H34M13 29V43M30 37V43M16 9H28M16 5V13M28 5V13" },
-  chest_fly: { h: [24, 9], b: "M24 15V31L17 36V44M24 31L31 36V44M24 19L14 21L11 11M24 19L34 21L37 11", e: "M11 6V16M37 6V16M15 33H33" },
-  cable_crossover: { h: [24, 9], b: "M24 15V29L18 44M24 29L30 44M24 18L15 22L21 31M24 18L33 22L27 31", e: "M4 4V44M44 4V44M4 5L21 31M44 5L27 31" },
-  lat_pulldown: { h: [24, 17], b: "M24 23V33L16 36V45M24 33L32 36V45M24 24L15 19L12 9M24 24L33 19L36 9", e: "M24 1V8M7 11L12 8H36L41 11M18 37H30" },
-  seated_row: { h: [12, 13], b: "M13 18L15 33L27 28L36 35M14 22L20 29L27 23", e: "M6 37H20M37 28L40 40M27 23H45M45 10V42" },
-  barbell_row: { h: [37, 14], b: "M32 18L17 24L22 33L18 44M28 20V32", e: "M7 45H41", w: [[28, 35, 6]] },
-  deadlift: { h: [33, 11], b: "M29 15L17 27L29 30L24 43M27 18L31 34", e: "M6 45H43", w: [[31, 38, 6]] },
-  pull_up: { h: [24, 12], b: "M16 6L18 17L24 20L30 17L32 6M24 20V31L20 38L23 45M24 31L28 38L26 45", e: "M5 6H43" },
-  shoulder_press: { h: [24, 15], b: "M24 21V33L17 37V45M24 33L31 37V45M24 24L15 23V12M24 24L33 23V12", e: "M10 10H20M10 6V14M28 10H38M38 6V14M18 35H30" },
-  lateral_raise: { h: [24, 9], b: "M24 15V29L19 44M24 29L29 44M24 18L8 21M24 18L40 21", e: "M7 16V26M41 16V26" },
-  face_pull: { h: [15, 10], b: "M15 16L17 29L12 44M17 29L23 44M16 19L29 20L21 14", e: "M21 14L44 9M44 4V44M21 10V18" },
-  biceps_curl: { h: [20, 9], b: "M20 15V29L16 44M20 29L25 44M20 18L21 27L30 21", e: "M35 31Q40 27 37 22", w: [[32, 19, 4]] },
-  hammer_curl: { h: [24, 9], b: "M24 15V30L19 44M24 30L29 44M24 18L16 27L13 19M24 18L32 27L35 19", e: "M13 12V23M10 12H16M10 23H16M35 12V23M32 12H38M32 23H38" },
-  triceps_pushdown: { h: [18, 9], b: "M18 15L20 29L16 44M20 29L26 44M19 18L22 27L31 34", e: "M38 3L32 33M27 35H36" },
-  squat: { h: [26, 9], b: "M23 14L17 28L32 31L27 43M23 17L29 23L19 16", e: "M8 45H40", w: [[17, 14, 6]] },
-  leg_press: { h: [8, 18], b: "M11 23L18 37L28 26L35 22M13 27L21 34", e: "M5 25L15 41H24M31 13L43 30M25 45L45 32" },
-  leg_extension: { h: [18, 10], b: "M18 16V30H30L41 25M18 19L24 28", e: "M12 15V34H27M16 34V45", w: [[40, 30, 3]] },
-  leg_curl: { h: [8, 24], b: "M13 28H27H37L34 16M15 28L12 33", e: "M6 33H36M11 33V43M30 33V43", w: [[38, 14, 3]] },
-  romanian_deadlift: { h: [37, 15], b: "M32 18L17 19L21 31L20 44M29 19V33", e: "M8 45H42", w: [[29, 37, 5]] },
-  calf_raise: { h: [24, 7], b: "M23 13V27L24 37L29 36M23 15L29 20L18 14", e: "M27 39H41V45H27ZM39 29V18M35 22L39 18L43 22", w: [[17, 13, 5]] },
-  cable_crunch: { h: [30, 19], b: "M25 23Q15 22 15 33L24 43H9M23 24L32 29L32 17", e: "M32 17L41 4M41 2V45" },
-  hanging_leg_raise: { h: [16, 13], b: "M21 6V19L20 31L40 28M20 31L39 33", e: "M6 6H42" },
-  treadmill: { h: [25, 7], b: "M23 13L19 26L28 30L26 39M19 26L14 34L6 33M22 16L30 21L35 17M22 16L14 18L12 25", e: "M5 43H40M37 43L43 17H36" },
-  incline_walk: { h: [23, 8], b: "M22 14L21 26L27 31L29 37M21 26L18 34L14 41M22 17L29 23", e: "M4 46L43 33M39 34V15H32" },
-  cycling: { h: [27, 9], b: "M24 14L19 25L29 29L26 39M24 17L31 22L37 19", e: "M10 45H43M14 27H24M19 27L25 39L34 35L37 18H41", c: [[34, 35, 9]] },
-  elliptical: { h: [19, 8], b: "M19 14L20 27L26 34L23 41M20 27L14 33L11 40M19 17L26 22L32 14", e: "M5 45H43M34 8L28 42M8 42H28", c: [[38, 38, 6]] },
-  rowing_machine: { h: [13, 13], b: "M14 19L17 33L27 26L33 36M15 22L27 28", e: "M4 40H42M12 36H22M27 28L37 32", c: [[39, 33, 6]] },
-  stair_climber: { h: [21, 5], b: "M20 11L20 22L29 23L30 30M20 22L17 32L12 38M20 14L27 18", e: "M5 45H15V38H25V31H35V24H44" },
-  jump_rope: { h: [24, 9], b: "M24 15V28L20 35L23 41M24 28L28 35L25 41M24 18L16 24L10 25M24 18L32 24L38 25", e: "M10 25C-2 52 50 52 38 25" },
-  swimming: { h: [36, 20], b: "M30 24L15 28L5 24M15 28L6 33M29 24Q27 9 41 13", e: "M3 40Q8 36 13 40T23 40T33 40T43 40" },
+/* Extra search words (Vietnamese and gym slang) so exercises can be found without knowing the English name. */
+const ALIASES = {
+  standing_cable_press: "day cap dung nam cap hai ben day ra truoc",
+  cable_chest_press: "day cap ngoi nam cap hai ben",
+  pec_deck: "ep nguc may keo hai tay don tu hai ben ve truoc nguc butterfly ban buom",
+  chest_fly: "ep nguc dang tay",
+  cable_crossover: "keo cap cheo ep nguc cap",
+  machine_chest_press: "day nguc may",
+  bench_press: "day nguc ghe phang",
+  squat: "gánh đùi ngồi xổm",
+  hack_squat: "hack squat dem truot nghieng may squat vai ganh ta may",
+  smith_squat: "smith squat khung ray thang dung may ganh ta",
+  front_squat: "squat truoc nguc",
+  goblet_squat: "squat om ta don",
+  jump_squat: "squat nhay bat nhay",
+  walking_lunge: "buoc chung chan lunge",
+  deadlift: "keo tạ đất",
+  lat_pulldown: "keo xo cap",
+  seated_row: "keo cap ngoi",
+  shoulder_press: "day vai",
+  lateral_raise: "nang tay sang ngang",
+  treadmill: "chay bo may",
 };
-const FALLBACK_POSE = {
-  chest: "bench_press", back: "pull_up", shoulders: "shoulder_press", arms: "biceps_curl",
-  legs: "squat", core: "hanging_leg_raise", cardio: "treadmill",
+const REPS = [8, 10, 12, 15, 20, 25];
+const MINUTES = [10, 15, 20, 30, 45, 60];
+/* Dedicated WebP icon + animated preview per exercise; custom exercises match by slugified name or fall back to figures.js. */
+const slugKey = (name) => String(name || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+const mediaKey = (exercise) => {
+  if (!exercise) return null;
+  if (MEDIA_IDS.has(exercise.id)) return exercise.id;
+  const byName = slugKey(exercise.name);
+  return MEDIA_IDS.has(byName) ? byName : null;
 };
 const figure = (exercise) => {
-  const p = POSES[exercise?.id] || POSES[FALLBACK_POSE[exercise?.group] || "squat"];
-  const circles = (list, cls) => (list || []).map(([x, y, r]) => `<circle class="${cls}" cx="${x}" cy="${y}" r="${r}"/>`).join("");
-  return `<svg class="figure" viewBox="0 0 48 48" aria-hidden="true">
-    <path class="e" d="${p.e}"/>${circles(p.c, "e")}
-    <path class="b" d="${p.b}"/><circle class="head-dot" cx="${p.h[0]}" cy="${p.h[1]}" r="4.2"/>
-    ${circles(p.w, "plate")}</svg>`;
+  const key = mediaKey(exercise);
+  if (key) return `<img class="ex-icon" src="/gym_tracker_static/media/icons/${key}.webp${MEDIA_QUERY}" alt="" loading="lazy" decoding="async">`;
+  return drawFigure(exercise, false);
 };
-
+const demo = (exercise) => {
+  const key = mediaKey(exercise);
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (key) {
+    const dir = reduced ? "icons" : "anim";
+    return `<figure class="demo media" aria-label="Minh họa ${esc(exercise.name)}"><img class="ex-anim" src="/gym_tracker_static/media/${dir}/${key}.webp${MEDIA_QUERY}" alt="${esc(exercise.name)}" decoding="async"></figure>`;
+  }
+  return `<figure class="demo" aria-label="Minh họa ${esc(exercise.name)}">${drawFigure(exercise, !reduced)}</figure>`;
+};
 
 const esc = (v) =>
   String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -101,7 +102,7 @@ class GymTrackerCard extends HTMLElement {
     super();
     this.attachShadow({ mode: "open" });
     this._ui = {
-      tab: "log", group: "all", selected: null, weight: 0, reps: 10, minutes: 20, distance: 0,
+      tab: "log", group: "all", selected: null, weight: 0, reps: 12, minutes: 20, distance: 0,
       range: 30, day: "", searching: false, query: "", restStopped: localStorage.getItem("gym-tracker-rest") || "",
       adding: false, newName: "", newGroup: "chest", busy: false, error: "",
     };
@@ -211,7 +212,7 @@ class GymTrackerCard extends HTMLElement {
     Object.assign(this._ui, {
       selected: id,
       weight: last ? last.weight : exercise.start,
-      reps: last?.reps || 10,
+      reps: last?.reps || 12,
       minutes: last?.minutes ?? 20,
       distance: last?.distance ?? 0,
     });
@@ -442,16 +443,27 @@ class GymTrackerCard extends HTMLElement {
         `<button class="chip ${ui.group === id ? "on" : ""}" data-act="group" data-value="${id}">
           <ha-icon icon="${g.icon}"></ha-icon>${g.name}</button>`)
       .join("");
-    const tiles = list
+    // Exercises trained most often come first (then most recent); never-used ones keep catalogue order.
+    const usage = new Map();
+    for (const s of this._data.sets) {
+      const u = usage.get(s.exercise_id) || { days: new Set(), last: "" };
+      u.days.add(s.date);
+      if (s.date > u.last) u.last = s.date;
+      usage.set(s.exercise_id, u);
+    }
+    const rank = (e) => usage.get(e.id)?.days.size || 0;
+    const recent = (e) => usage.get(e.id)?.last || "";
+    const tiles = [...list]
+      .sort((a, b) => rank(b) - rank(a) || recent(b).localeCompare(recent(a)))
       .map((e) => {
         const g = GROUPS[e.group] || GROUPS.core;
         const history = this._history(e.id);
         const last = history.at(-1);
         const done = history.filter((s) => s.date === iso(new Date())).length;
-        return `<button class="tile ${ui.selected === e.id ? "on" : ""}" data-name="${esc(plain(e.name))}" data-act="pick" data-value="${esc(e.id)}">
+        return `<button class="tile ${ui.selected === e.id ? "on" : ""}" data-name="${esc(plain(`${e.name} ${ALIASES[e.id] || ""}`))}" data-act="pick" data-value="${esc(e.id)}">
           <span class="badge">${figure(e)}</span>
           <span class="text"><span class="name">${esc(e.name)}</span>
-          <span class="meta">${last ? `<b>${describe(last)}</b> · ${dayLabel(last.date)}` : "Chưa tập"}</span></span>
+          <span class="meta">${last ? `<b>${describe(last)}${last.reps ? ` × ${last.reps}` : ""}</b> · ${dayLabel(last.date)}` : "Chưa tập"}</span></span>
           ${done ? `<span class="done">${done}</span>` : ""}
         </button>`;
       })
@@ -497,7 +509,7 @@ class GymTrackerCard extends HTMLElement {
     const base = previous.sets.length
       ? Math.max(...previous.sets.map((s) => s.weight))
       : history.at(-1)?.weight ?? e.start;
-    const quick = [...new Set([base - 2 * e.step, base - e.step, base, base + e.step, base + 2 * e.step])]
+    const quick = [...new Set([base - e.step, base, base + e.step, base + 2 * e.step, base + 3 * e.step])]
       .filter((w) => w >= 0);
     const tops = [...groupBy(history, "date")]
       .sort(([a], [b]) => a.localeCompare(b))
@@ -514,6 +526,7 @@ class GymTrackerCard extends HTMLElement {
         <button class="icon" data-act="hide" data-value="${esc(e.id)}" title="Ẩn bài tập"><ha-icon icon="mdi:eye-off-outline"></ha-icon></button>
         <button class="icon" data-act="close" title="Đóng"><ha-icon icon="mdi:close"></ha-icon></button>
       </div>
+      ${demo(e)}
       <div class="dial">
         <button data-act="bump" data-value="-1">−${num(e.step)}</button>
         <div class="gauge">${gauge(best ? ui.weight / Math.max(best, ui.weight) : 0)}
@@ -558,6 +571,7 @@ class GymTrackerCard extends HTMLElement {
         <button class="icon" data-act="hide" data-value="${esc(e.id)}" title="Ẩn bài tập"><ha-icon icon="mdi:eye-off-outline"></ha-icon></button>
         <button class="icon" data-act="close" title="Đóng"><ha-icon icon="mdi:close"></ha-icon></button>
       </div>
+      ${demo(e)}
       <div class="dial">
         <button data-act="min-bump" data-value="-1">−1</button>
         <div class="gauge">${gauge(ui.minutes / 60)}
@@ -756,14 +770,24 @@ h3 .close { margin-left:auto; }
 .tiles { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(210px,100%),1fr)); gap:8px; margin-top:4px; }
 .tile { position:relative; text-align:left; display:flex; align-items:center; gap:12px; min-height:68px; padding:12px 14px; border-radius:var(--border-radius, 18px); }
 .tile.on { border-color:var(--blue); }
-.figure { width:88%; height:88%; fill:none; stroke-linecap:round; stroke-linejoin:round; }
-.figure .b { stroke:var(--primary-text-color); stroke-width:3.4; }
-.figure .head-dot { fill:var(--primary-text-color); }
+.figure { width:92%; height:92%; fill:none; stroke-linecap:round; stroke-linejoin:round; overflow:visible; }
+.figure .b, .figure .f { stroke:var(--primary-text-color); stroke-width:3.4; }
+.figure .f { opacity:.4; }
+.figure .hd { fill:var(--primary-text-color); stroke:none; }
 .figure .e { stroke:var(--blue); stroke-width:2.2; }
+.figure .cab { stroke:var(--blue); stroke-width:1.2; opacity:.7; }
 .figure .plate { fill:var(--blue); stroke:none; }
+.demo { margin:0; line-height:0; display:grid; place-items:center; }
+.demo .figure { width:min(100%,340px); height:auto; aspect-ratio:4/3; }
+.demo .figure .b, .demo .figure .f { stroke-width:2.4; }
+.demo .figure .e { stroke-width:1.6; }
+.demo.media { background:#fff; border-radius:20px; padding:10px; border:1px solid rgba(15,23,42,.08); width:min(100%,300px); aspect-ratio:1/1; margin:0 auto; overflow:hidden; box-shadow:0 4px 18px rgba(0,0,0,.08); }
+.ex-anim { width:100%; height:100%; object-fit:contain; display:block; }
 .badge.large { width:76px; height:76px; border-radius:20px; }
 .quick.distance input { flex:2; min-width:0; text-align:center; border-radius:999px; background:var(--soft); font-size:18px; }
-.badge { flex:none; width:52px; height:52px; border-radius:14px; display:grid; place-items:center; background:var(--muted); color:var(--dim); }
+.badge { flex:none; width:52px; height:52px; border-radius:14px; display:grid; place-items:center; background:var(--muted); color:var(--dim); overflow:hidden; }
+.badge:has(.ex-icon) { background:#fff; padding:2px; border:1px solid rgba(15,23,42,.08); }
+.ex-icon { width:100%; height:100%; object-fit:contain; display:block; }
 .tile.on .badge, .logger .badge { color:var(--blue); }
 .session { text-align:left; width:100%; }
 .thumbs { display:flex; flex-wrap:wrap; gap:6px; }
@@ -819,9 +843,10 @@ h3 small { margin-left:auto; font-weight:400; font-size:12.5px; color:var(--dim)
 .title b { font-weight:500; font-variant-numeric:tabular-nums; }
 .drawer { position:fixed; inset:0 0 0 auto; margin:0; width:min(460px,100vw); max-width:100vw; height:100dvh; max-height:100dvh;
   border:0; padding:0; color:var(--primary-text-color); font-family:var(--font-family, var(--ha-font-family-body, inherit));
-  background:var(--card-background-color, #fff); box-shadow:-12px 0 40px rgba(0,0,0,.25); overflow:hidden; outline:none; }
+  background:var(--ha-dialog-surface-background, var(--card-background-color, #fff)); box-shadow:-12px 0 40px rgba(0,0,0,.25); overflow:hidden; outline:none;
+  -webkit-backdrop-filter:var(--ha-dialog-surface-backdrop-filter, none); backdrop-filter:var(--ha-dialog-surface-backdrop-filter, none); }
 .drawer[open] { animation:from-right .22s ease-out; }
-.drawer::backdrop { background:var(--gp-scrim, rgba(0,0,0,.45)); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px); }
+.drawer::backdrop { background:var(--gp-scrim, rgba(0,0,0,.45)); -webkit-backdrop-filter:blur(2px); backdrop-filter:blur(2px); }
 .sheet { height:100%; overflow-y:auto; overscroll-behavior:contain; padding-bottom:env(safe-area-inset-bottom); }
 .sheet .panel { border:0; box-shadow:none; background:none; -webkit-backdrop-filter:none; backdrop-filter:none; padding-top:calc(18px + env(safe-area-inset-top)); }
 .sheet .error { margin:12px; }
