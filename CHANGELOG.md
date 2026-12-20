@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.0 - 2026-12-20
+
+- Giản lược danh mục từ **122 → 68 bài tập** sát với các máy và bài phổ biến tại phòng gym Việt Nam (ngực 10, lưng 11, vai 8, tay 10, chân 15, bụng 7, cardio 7), giữ nguyên 100% các bài đã có lịch sử tập.
+- Bỏ **3 bài có ảnh chụp không đồng bộ phong cách** (`Máy chèo thuyền`, `Xe đạp ngả lưng`, `Đẩy xe tạ (Sled)`) cùng `Bơi` và các bài trùng lặp/hiếm gặp — nay **68/68 bài tập (100%)** dùng chung một bộ minh họa giải phẫu 3D nền trắng tô đỏ nhóm cơ sắc nét.
+- Dung lượng media giảm từ `9.9 MB` xuống **`5.7 MB`** (`68` icon + `68` animation WebP); `figures.js` cũng được dọn gọn các entry thừa.
+
 ## 1.8.0 - 2026-12-20
 
 - Bổ sung **icon tĩnh (`128×128` WebP, tổng `~210 KB`) và hình động riêng (`360×360` WebP, tổng `~9.7 MB`)** cho toàn bộ **122/122 bài tập** (gồm 121 bài có sẵn + bài `Jump Squat` mới đưa vào `exercises.json`), lưu cục bộ trong `www/media/` nên tải tức thì trong LAN/offline.

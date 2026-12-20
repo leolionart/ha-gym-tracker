@@ -136,10 +136,6 @@ export const MOTIONS = {
   },
   skull: { motion: { A: { ...LIE, ua: -90, fa: -90 }, B: { ...LIE, ua: -90, fa: -160 } }, e: BENCH, items: PLATE },
   overhead_ext: { motion: { A: { ...STAND, ua: -75, fa: -100 }, B: { ...STAND, ua: -75, fa: -210 } }, items: DB },
-  kickback: {
-    motion: { A: { ...STAND, hip: [28, 27], t: -22, foot: [28, 44], ua: 170, fa: 100 }, B: { ...STAND, hip: [28, 27], t: -22, foot: [28, 44], ua: 170, fa: 172 } },
-    items: DB,
-  },
   /* chest */
   bench: { motion: { A: { ...LIE, hand: [27, 21] }, B: { ...LIE, hand: [27, 31] } }, e: BENCH, items: PLATE },
   db_press: { motion: { A: { ...LIE, hand: [27, 21] }, B: { ...LIE, hand: [28, 30] } }, e: BENCH, items: DB },
@@ -147,7 +143,6 @@ export const MOTIONS = {
     motion: { A: { hip: [36, 35], t: -145, foot: [44, 44], hand: [24, 14] }, B: { hip: [36, 35], t: -145, foot: [44, 44], hand: [25, 25] } },
     e: "M34 38H42M38 38V44M33 37L16 25M25 31V44", items: PLATE,
   },
-  fly: { motion: { A: { ...LIE, ua: -92, fa: -88 }, B: { ...LIE, ua: -165, fa: -160 } }, e: BENCH, items: DB },
   crossover: {
     motion: { A: { ...STAND, ua: -40, fa: -58 }, B: { ...STAND, ua: 70, fa: 55 } },
     e: "M46 2V44", items: [{ t: "cable", anchor: [46, 3] }],
@@ -222,15 +217,10 @@ export const MOTIONS = {
     motion: { A: { ...STAND, rh: [16, -1] }, B: { ...STAND, rh: [6, -2] } },
     e: "M52 4V44", items: [{ t: "cable", anchor: [52, 13] }],
   },
-  upright_row: { motion: { A: { ...STAND, rh: [3.5, 13] }, B: { ...STAND, rh: [4, -1] } }, items: PLATE },
   /* legs */
   squat: {
     motion: { A: { ...STAND, rh: [4, 1] }, B: { ...STAND, hip: [21, 33.5], t: -58, rh: [5, 1] } },
     items: [{ t: "plate", at: "sh", off: [-2, -0.5] }],
-  },
-  front_squat: {
-    motion: { A: { ...STAND, rh: [6, 0] }, B: { ...STAND, hip: [23, 33.5], t: -70, rh: [6, 0] } },
-    items: [{ t: "plate", at: "sh", off: [3.5, 0] }],
   },
   smith_squat: {
     motion: { A: { ...STAND, rh: [3, 0] }, B: { ...STAND, hip: [28, 33.5], t: -76, foot: [34, 44], rh: [3, 0] } },
@@ -279,13 +269,6 @@ export const MOTIONS = {
     },
     items: DB,
   },
-  step_up: {
-    motion: {
-      A: { hip: [33, 27], t: -88, foot: [38, 36], foot2: [27, 44], ua: 90, fa: 90 },
-      B: { hip: [38, 18.5], t: -90, foot: [38, 36], foot2: [34, 28], ua: 90, fa: 90 },
-    },
-    e: "M32 36H52V44H32Z", items: DB,
-  },
   hip_thrust: {
     motion: {
       A: { hip: [29, 41], t: -151, foot: [37, 44], hand: [29, 38] },
@@ -301,16 +284,9 @@ export const MOTIONS = {
     motion: { A: { ...SEAT, th: 8, sh: 85, foot: undefined, ua: 80, fa: 60, hip: [27, 33.4] }, B: { ...SEAT, th: -14, sh: 60, foot: undefined, ua: 80, fa: 60, hip: [27, 33.4] } },
     e: "M19 36H35M27 36V44M20 14V36",
   },
-  kb_swing: {
-    motion: { A: { ...STAND, hip: [22, 28], t: -38, foot: [29, 44], hand: [33, 36] }, B: { ...STAND, hip: [29, 25.4], t: -90, hand: [44, 14] } },
-    items: [{ t: "plate", r: 3.2 }],
-  },
   /* core */
   crunch: {
     motion: { A: { ...FLOOR, rh: [-3, -3] }, B: { ...FLOOR, t: 215, rh: [-3, -3] } },
-  },
-  sit_up: {
-    motion: { A: { ...FLOOR, rh: [-3, -3] }, B: { ...FLOOR, t: 262, rh: [-3, -3] } },
   },
   leg_raise: {
     motion: { A: { ...FLOOR, th: 0, sh: 0, foot: undefined, ua: 180, fa: 180 }, B: { ...FLOOR, th: -85, sh: -85, foot: undefined, ua: 180, fa: 180 } },
@@ -339,33 +315,6 @@ export const MOTIONS = {
       B: { hip: [24, 39.6], t: -10, th: 90, sh: 180, foot: undefined, hand: [47, 43] },
     },
     items: [{ t: "db" }],
-  },
-  climber: {
-    gen: (s) => ({
-      ...PLANK, hip: [32, 30], foot: [22 + 8 * cos(s), 43 - 4 * Math.max(0, -cos(s)) - 0],
-      foot2: [22 - 8 * cos(s), 43 - 4 * Math.max(0, cos(s))],
-    }),
-  },
-  dead_bug: {
-    motion: {
-      A: { ...FLOOR, th: -90, sh: 0, foot: undefined, th2: -90, sh2: 0, ua: -90, fa: -90 },
-      B: { ...FLOOR, th: 0, sh: 0, foot: undefined, th2: -90, sh2: 0, ua: -90, fa: -90 },
-    },
-  },
-  bicycle: {
-    gen: (s) => ({
-      ...FLOOR, t: 205, rh: [-3, -3],
-      foot: [40 - 6 * cos(s), 44 - 12 * Math.max(0, cos(s)) - 0],
-      foot2: [40 + 6 * cos(s), 44 - 12 * Math.max(0, -cos(s))],
-    }),
-  },
-  side_bend: {
-    motion: { A: { ...STAND, t: -96, ua: 92, fa: 90 }, B: { ...STAND, t: -84, ua: 92, fa: 90 } },
-    items: DB,
-  },
-  woodchop: {
-    motion: { A: { ...STAND, t: -84, rh: [8, -8] }, B: { ...STAND, t: -58, rh: [3, 8] } },
-    e: "M46 2V44", items: [{ t: "cable", anchor: [46, 3] }],
   },
   /* cardio */
   walk: { gen: gait(-88, 8, 4), e: "M4 44H52M52 44V6M46 6H56" },
@@ -403,24 +352,6 @@ export const MOTIONS = {
     }),
     e: "M12 37L30 36L27 25M30 36L46 26L50 37M46 26L45 22M43 22H48M22 25H31", c: [[12, 37, 8], [50, 37, 8]], dur: 2,
   },
-  recumbent: {
-    gen: (s) => ({
-      hip: [14, 34], t: -125,
-      foot: [38 + 5.5 * cos(s), 34 + 5.5 * sin(s)], foot2: [38 - 5.5 * cos(s), 34 - 5.5 * sin(s)],
-      rh: [8, 4],
-    }),
-    e: "M4 28L12 38H18M10 38V44M38 34L46 44M30 44H50", c: [[38, 34, 1.6]], dur: 2,
-  },
-  rowing: {
-    gen: (s) => {
-      const u = (1 - Math.cos(2 * Math.PI * s)) / 2;
-      return {
-        hip: [34 - 12 * u, 36], t: -80 - 18 * u, foot: [44, 40],
-        hand: [46 - 12 * u, 29 + 0 * u],
-      };
-    },
-    e: "M6 40H50M44 38V42", c: [[54, 32, 7]], items: [{ t: "cable", anchor: [50, 34] }], dur: 2.6,
-  },
   jump_rope: {
     gen: (s) => {
       const j = Math.max(0, sin(s, 1)) * 3.5;
@@ -430,55 +361,27 @@ export const MOTIONS = {
     },
     dur: 0.9,
   },
-  swim: {
-    gen: (s) => ({
-      hip: [26, 31], t: 0, foot: [7, 31.5 + 2.5 * sin(s, 2)], ua: 360 * s - 90, fa: 360 * s - 90,
-    }),
-    e: "M2 37Q8 33 14 37T26 37T38 37T50 37T62 37", dur: 2.4,
-  },
-  sled: {
-    gen: (s) => ({
-      hip: [26, 26], t: -58,
-      foot: [22 + 7 * sin(s), 44 - 4 * Math.max(0, cos(s))], foot2: [22 - 7 * sin(s), 44 - 4 * Math.max(0, -cos(s))],
-      hand: [42, 19],
-    }),
-    e: "M40 16H46V44M40 44H58", dur: 1.4,
-  },
 };
 
 export const GROUP_DEFAULT = { chest: "bench", back: "pulldown", shoulders: "press", arms: "curl", legs: "squat", core: "crunch", cardio: "walk" };
 export const MAP = {
-  bench_press: "bench", incline_bench_press: "incline", decline_bench_press: "bench", smith_bench_press: "bench",
-  close_grip_bench_press: "bench", dumbbell_bench_press: "db_press", incline_db_press: "incline", decline_db_press: "db_press",
-  chest_fly: "fly", incline_db_fly: "fly", pec_deck: "pec_fly", cable_crossover: "crossover",
-  cable_chest_press: "seated_press", standing_cable_press: "stand_cable_press", machine_chest_press: "seated_press", push_up: "pushup",
-  chest_dips: "dips", triceps_dips: "dips", bench_dip: "dips", dumbbell_pullover: "fly",
-  lat_pulldown: "pulldown", close_grip_pulldown: "pulldown", underhand_pulldown: "pulldown", straight_arm_pulldown: "straight_arm",
-  seated_row: "seated_row", one_arm_cable_row: "seated_row", barbell_row: "bent_row", dumbbell_row: "bent_row",
-  t_bar_row: "bent_row", inverted_row: "pullup", deadlift: "deadlift", rack_pull: "deadlift", sumo_deadlift: "deadlift",
-  romanian_deadlift: "hinge", stiff_leg_deadlift: "hinge", good_morning: "hinge", pull_up: "pullup", chin_up: "pullup",
-  back_extension: "back_ext", barbell_shrug: "shrug", dumbbell_shrug: "shrug",
-  shoulder_press: "press_db", overhead_press: "press", push_press: "press", machine_shoulder_press: "press_db",
-  arnold_press: "press_db", lateral_raise: "raise", cable_lateral_raise: "raise_cable", front_raise: "raise",
-  cable_front_raise: "raise_cable", rear_delt_fly: "rear_fly", reverse_pec_deck: "rear_fly", face_pull: "face_pull",
-  upright_row: "upright_row",
-  biceps_curl: "curl", hammer_curl: "curl", barbell_curl: "curl_bar", ez_bar_curl: "curl_bar", preacher_curl: "curl_bar",
-  concentration_curl: "curl", cable_curl: "curl_cable", spider_curl: "curl", zottman_curl: "curl", incline_db_curl: "curl",
+  bench_press: "bench", incline_bench_press: "incline", dumbbell_bench_press: "db_press", incline_db_press: "incline",
+  pec_deck: "pec_fly", cable_crossover: "crossover", standing_cable_press: "stand_cable_press", machine_chest_press: "seated_press",
+  push_up: "pushup", chest_dips: "dips", triceps_dips: "dips", lat_pulldown: "pulldown",
+  close_grip_pulldown: "pulldown", straight_arm_pulldown: "straight_arm", seated_row: "seated_row", barbell_row: "bent_row",
+  dumbbell_row: "bent_row", t_bar_row: "bent_row", deadlift: "deadlift", romanian_deadlift: "hinge",
+  pull_up: "pullup", back_extension: "back_ext", dumbbell_shrug: "shrug", shoulder_press: "press_db",
+  overhead_press: "press", machine_shoulder_press: "press_db", lateral_raise: "raise", cable_lateral_raise: "raise_cable",
+  front_raise: "raise", reverse_pec_deck: "rear_fly", face_pull: "face_pull", biceps_curl: "curl",
+  hammer_curl: "curl", barbell_curl: "curl_bar", preacher_curl: "curl_bar", cable_curl: "curl_cable",
   triceps_pushdown: "pushdown", rope_pushdown: "pushdown", skull_crusher: "skull", overhead_triceps_extension: "overhead_ext",
-  db_triceps_extension: "overhead_ext", triceps_kickback: "kickback", wrist_curl: "curl",
-  squat: "squat", front_squat: "front_squat", smith_squat: "smith_squat", goblet_squat: "goblet", hack_squat: "hack_squat", jump_squat: "jump_squat",
-  leg_press: "leg_press", leg_extension: "leg_ext", leg_curl: "leg_curl", lying_leg_curl: "leg_curl",
-  lunge: "lunge", walking_lunge: "lunge", reverse_lunge: "lunge", barbell_lunge: "lunge", split_squat: "lunge",
-  step_up: "step_up", hip_thrust: "hip_thrust", glute_bridge: "hip_thrust",
-  calf_raise: "calf", seated_calf_raise: "calf", leg_press_calf_raise: "calf", hip_abduction: "abduct", hip_adduction: "abduct",
-  kettlebell_swing: "kb_swing",
-  cable_crunch: "cable_crunch", crunch: "crunch", sit_up: "sit_up", decline_crunch: "sit_up", machine_crunch: "crunch",
-  oblique_crunch: "crunch", bicycle_crunch: "bicycle", reverse_crunch: "leg_raise", hanging_leg_raise: "hang_leg",
-  leg_raise: "leg_raise", russian_twist: "twist", ab_wheel: "ab_wheel", mountain_climber: "climber", dead_bug: "dead_bug",
-  side_bend: "side_bend", cable_woodchop: "woodchop",
-  treadmill: "run", incline_walk: "incline_walk", cycling: "cycle", recumbent_bike: "recumbent", outdoor_cycling: "cycle_road",
-  elliptical: "elliptical", rowing_machine: "rowing", stair_climber: "stairs", jump_rope: "jump_rope", swimming: "swim",
-  sled_push: "sled",
+  squat: "squat", smith_squat: "smith_squat", goblet_squat: "goblet", hack_squat: "hack_squat",
+  jump_squat: "jump_squat", leg_press: "leg_press", leg_extension: "leg_ext", leg_curl: "leg_curl",
+  lying_leg_curl: "leg_curl", walking_lunge: "lunge", hip_thrust: "hip_thrust", calf_raise: "calf",
+  hip_abduction: "abduct", hip_adduction: "abduct", cable_crunch: "cable_crunch", crunch: "crunch",
+  machine_crunch: "crunch", hanging_leg_raise: "hang_leg", leg_raise: "leg_raise", russian_twist: "twist",
+  ab_wheel: "ab_wheel", treadmill: "run", incline_walk: "incline_walk", cycling: "cycle",
+  outdoor_cycling: "cycle_road", elliptical: "elliptical", stair_climber: "stairs", jump_rope: "jump_rope",
 };
 
 const cache = new Map();
