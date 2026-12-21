@@ -5,6 +5,7 @@ export const MEDIA_IDS = new Set([
   "barbell_curl",
   "barbell_row",
   "bench_press",
+  "bent_over_dumbbell_row",
   "biceps_curl",
   "cable_crossover",
   "cable_crunch",

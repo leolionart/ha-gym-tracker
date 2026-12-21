@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.1 - 2026-12-21
+
+- Thêm bài **Bent-Over Dumbbell Row** (`bent_over_dumbbell_row`, nhóm `back`, bước `2 kg`, mức khởi điểm `24 kg` theo chuẩn `exercises.json`) — nâng tổng số bài tập lên **69 bài** (nhóm lưng: **12 bài**).
+- Sửa lỗi ảnh icon (`128×128` WebP) và hình động (`360×360` WebP) của **`dumbbell_row` (One-Arm Dumbbell Row)**: trước đó bị gán nhầm minh họa 2 tay cúi người (`dumbbell-bent-over-row`). Nay đã chuyển bộ ảnh 2 tay cúi người sang **`bent_over_dumbbell_row`** và thay bằng minh họa chuẩn 1 tay tì ghế kéo tạ đơn (`dumbbell-one-arm-bent-over-row`) từ `ExerciseGymGifsDB`, giữ nguyên phong cách giải phẫu 3D tô đỏ nhóm cơ đồng bộ v1.9.0.
+- Bổ sung từ khóa tìm kiếm tiếng Việt cho cả hai bài (`one arm row kéo tạ đơn một tay tì ghế`, `bent over row kéo tạ đơn hai tay cúi người chổng mông`).
+
 ## 1.9.0 - 2026-12-20
 
 - Giản lược danh mục từ **122 → 68 bài tập** sát với các máy và bài phổ biến tại phòng gym Việt Nam (ngực 10, lưng 11, vai 8, tay 10, chân 15, bụng 7, cardio 7), giữ nguyên 100% các bài đã có lịch sử tập.

@@ -369,7 +369,7 @@ export const MAP = {
   pec_deck: "pec_fly", cable_crossover: "crossover", standing_cable_press: "stand_cable_press", machine_chest_press: "seated_press",
   push_up: "pushup", chest_dips: "dips", triceps_dips: "dips", lat_pulldown: "pulldown",
   close_grip_pulldown: "pulldown", straight_arm_pulldown: "straight_arm", seated_row: "seated_row", barbell_row: "bent_row",
-  dumbbell_row: "bent_row", t_bar_row: "bent_row", deadlift: "deadlift", romanian_deadlift: "hinge",
+  dumbbell_row: "bent_row", bent_over_dumbbell_row: "bent_row", t_bar_row: "bent_row", deadlift: "deadlift", romanian_deadlift: "hinge",
   pull_up: "pullup", back_extension: "back_ext", dumbbell_shrug: "shrug", shoulder_press: "press_db",
   overhead_press: "press", machine_shoulder_press: "press_db", lateral_raise: "raise", cable_lateral_raise: "raise_cable",
   front_raise: "raise", reverse_pec_deck: "rear_fly", face_pull: "face_pull", biceps_curl: "curl",

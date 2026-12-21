@@ -31,6 +31,8 @@ const ALIASES = {
   jump_squat: "squat nhay bat nhay",
   walking_lunge: "buoc chung chan lunge",
   deadlift: "keo tạ đất",
+  dumbbell_row: "one arm row keo ta don mot tay ti ghe",
+  bent_over_dumbbell_row: "bent over row keo ta don hai tay cui nguoi chong mong",
   lat_pulldown: "keo xo cap",
   seated_row: "keo cap ngoi",
   shoulder_press: "day vai",
