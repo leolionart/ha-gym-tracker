@@ -37,6 +37,7 @@ const ALIASES = {
   seated_row: "keo cap ngoi",
   shoulder_press: "day vai",
   lateral_raise: "nang tay sang ngang",
+  dumbbell_around_the_world: "vai vong cung xoay vai vong tron around the world",
   treadmill: "chay bo may",
 };
 const REPS = [8, 10, 12, 15, 20, 25];
@@ -462,7 +463,7 @@ class GymTrackerCard extends HTMLElement {
         const history = this._history(e.id);
         const last = history.at(-1);
         const done = history.filter((s) => s.date === iso(new Date())).length;
-        return `<button class="tile ${ui.selected === e.id ? "on" : ""}" data-name="${esc(plain(`${e.name} ${ALIASES[e.id] || ""}`))}" data-act="pick" data-value="${esc(e.id)}">
+        return `<button class="tile ${ui.selected === e.id ? "on" : ""}" data-name="${esc(plain(`${e.name} ${ALIASES[e.id] || ALIASES[mediaKey(e)] || ""}`))}" data-act="pick" data-value="${esc(e.id)}">
           <span class="badge">${figure(e)}</span>
           <span class="text"><span class="name">${esc(e.name)}</span>
           <span class="meta">${last ? `<b>${describe(last)}${last.reps ? ` × ${last.reps}` : ""}</b> · ${dayLabel(last.date)}` : "Chưa tập"}</span></span>

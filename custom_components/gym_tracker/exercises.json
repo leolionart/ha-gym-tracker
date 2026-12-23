@@ -196,6 +196,13 @@
     "start": 9
   },
   {
+    "id": "dumbbell_around_the_world",
+    "name": "Dumbbell Around the World",
+    "group": "shoulders",
+    "step": 1,
+    "start": 8
+  },
+  {
     "id": "reverse_pec_deck",
     "name": "Reverse Pec Deck",
     "group": "shoulders",

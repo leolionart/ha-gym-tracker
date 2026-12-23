@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.2 - 2026-12-23
+
+- Thêm minh họa và khai báo chuẩn cho bài **Dumbbell Around the World** (`dumbbell_around_the_world`, nhóm `shoulders`, bước `1 kg`, mức khởi điểm `8 kg`) — nâng tổng số bài tập chuẩn lên **70 bài** (nhóm vai: **9 bài**).
+- Tạo icon tĩnh tight-cropped **`128×128` WebP** (`1.7 KB`, tư thế dang rộng hai tay đặc trưng) và hình động **`360×360` WebP** (`96.7 KB`, 18 khung hình vòng tròn rộng trên đầu) từ `ExerciseGymGifsDB@v1.1.0` (`delts/dumbbell-standing-around-world.gif`), đồng bộ phong cách giải phẫu 3D nền trắng tô đỏ nhóm cơ v1.9.x.
+- Tự động khớp media và từ khóa tìm kiếm tiếng Việt (`vai vòng cung`, `xoay vai vòng tròn`, `around the world`) theo cả `id` và `slug(name)` để bài đã tạo live (`2796f98cb31b40a596cdd4b872a58b95`, giống `Jump Squat`) không bị trùng lặp và giữ nguyên 100% lịch sử set đã ghi.
+
 ## 1.9.1 - 2026-12-21
 
 - Thêm bài **Bent-Over Dumbbell Row** (`bent_over_dumbbell_row`, nhóm `back`, bước `2 kg`, mức khởi điểm `24 kg` theo chuẩn `exercises.json`) — nâng tổng số bài tập lên **69 bài** (nhóm lưng: **12 bài**).

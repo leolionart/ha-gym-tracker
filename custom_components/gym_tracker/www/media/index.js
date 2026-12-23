@@ -17,6 +17,7 @@ export const MEDIA_IDS = new Set([
   "crunch",
   "cycling",
   "deadlift",
+  "dumbbell_around_the_world",
   "dumbbell_bench_press",
   "dumbbell_row",
   "dumbbell_shrug",
