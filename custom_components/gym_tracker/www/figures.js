@@ -376,11 +376,11 @@ export const MAP = {
   hammer_curl: "curl", barbell_curl: "curl_bar", preacher_curl: "curl_bar", cable_curl: "curl_cable",
   triceps_pushdown: "pushdown", rope_pushdown: "pushdown", skull_crusher: "skull", overhead_triceps_extension: "overhead_ext",
   squat: "squat", smith_squat: "smith_squat", goblet_squat: "goblet", hack_squat: "hack_squat",
-  jump_squat: "jump_squat", leg_press: "leg_press", leg_extension: "leg_ext", leg_curl: "leg_curl",
+  jump_squat: "jump_squat", dumbbell_thruster: "goblet", burpee: "jump_squat", leg_press: "leg_press", leg_extension: "leg_ext", leg_curl: "leg_curl",
   lying_leg_curl: "leg_curl", walking_lunge: "lunge", hip_thrust: "hip_thrust", calf_raise: "calf",
   hip_abduction: "abduct", hip_adduction: "abduct", cable_crunch: "cable_crunch", crunch: "crunch",
   machine_crunch: "crunch", hanging_leg_raise: "hang_leg", leg_raise: "leg_raise", russian_twist: "twist",
-  ab_wheel: "ab_wheel", treadmill: "run", incline_walk: "incline_walk", cycling: "cycle",
+  ab_wheel: "ab_wheel", plank_pull_through: "pushup", treadmill: "run", incline_walk: "incline_walk", cycling: "cycle",
   outdoor_cycling: "cycle_road", elliptical: "elliptical", stair_climber: "stairs", jump_rope: "jump_rope",
 };
 

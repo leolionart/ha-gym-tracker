@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.9.3 - 2026-12-25
+
+- Thêm 3 bài tập chuẩn mới — nâng tổng số bài tập chuẩn từ **70 → 73 bài** (nhóm chân `legs`: **17 bài**, nhóm bụng `core`: **8 bài**):
+  - **Dumbbell Thruster** (`dumbbell_thruster`, nhóm `legs`, bước `2 kg`, mức khởi điểm `25 kg`) — squat rồi đẩy tạ qua đầu.
+  - **Plank Pull-Through** (`plank_pull_through`, nhóm `core`, bước `1 kg`, mức khởi điểm `0 kg`) — plank chuyển/kéo tạ qua hai bên.
+  - **Burpee** (`burpee`, nhóm `legs`, bước `2 kg`, mức khởi điểm `0 kg`) — nhảy ra, nhảy vô, bật nhảy lên (hỗ trợ nhập `weight=0` + `reps` giống `Jump Squat`).
+- Bổ sung bộ minh họa **3D giải phẫu nền trắng tô đỏ nhóm cơ** chuẩn v1.9.x từ `ExerciseGymGifsDB@v1.1.0` (`146/146` file WebP: `73` icon `128×128` tight-cropped + `73` hình động `360×360` lặp vô hạn `loop=0`, `0` SVG fallback):
+  - `dumbbell_thruster`: từ `delts/kettlebell-thruster.gif` (icon `2.8 KB` tư thế squat giữ tạ, anim `107.3 KB` / `18` khung hình).
+  - `plank_pull_through`: từ `upper-back/kettlebell-alternating-renegade-row.gif` (asset 3D gần nhất do `ExerciseGymGifsDB@v1.1.0` chưa có mục riêng cho plank pull-through; icon `2.9 KB`, anim `130.5 KB` / `12` khung hình).
+  - `burpee`: từ `cardio/burpee.gif` (icon `1.3 KB` tư thế bật nhảy, anim `130.3 KB` / `30` khung hình).
+- Bổ sung từ khóa tìm kiếm tiếng Việt cho cả 3 bài (`thruster squat day ta qua dau`, `plank pull through plank truon chuyen ta`, `burpee nhay ra nhay vo nhay len`) và đồng bộ `figures.js`, `media/index.js`, `media/index.json`.
+
 ## 1.9.2 - 2026-12-23
 
 - Thêm minh họa và khai báo chuẩn cho bài **Dumbbell Around the World** (`dumbbell_around_the_world`, nhóm `shoulders`, bước `1 kg`, mức khởi điểm `8 kg`) — nâng tổng số bài tập chuẩn lên **70 bài** (nhóm vai: **9 bài**).

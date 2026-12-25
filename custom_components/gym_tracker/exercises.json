@@ -322,6 +322,20 @@
     "start": 0
   },
   {
+    "id": "dumbbell_thruster",
+    "name": "Dumbbell Thruster",
+    "group": "legs",
+    "step": 2,
+    "start": 25
+  },
+  {
+    "id": "burpee",
+    "name": "Burpee",
+    "group": "legs",
+    "step": 2,
+    "start": 0
+  },
+  {
     "id": "leg_press",
     "name": "Leg Press",
     "group": "legs",
@@ -438,6 +452,13 @@
     "name": "Ab Wheel Rollout",
     "group": "core",
     "step": 2.5,
+    "start": 0
+  },
+  {
+    "id": "plank_pull_through",
+    "name": "Plank Pull-Through",
+    "group": "core",
+    "step": 1,
     "start": 0
   },
   {
