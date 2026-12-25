@@ -455,6 +455,13 @@
     "start": 0
   },
   {
+    "id": "plank",
+    "name": "Plank",
+    "group": "core",
+    "step": 1,
+    "start": 0
+  },
+  {
     "id": "plank_pull_through",
     "name": "Plank Pull-Through",
     "group": "core",

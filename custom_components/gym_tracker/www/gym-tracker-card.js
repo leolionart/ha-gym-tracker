@@ -32,6 +32,7 @@ const ALIASES = {
   dumbbell_thruster: "thruster squat day ta qua dau squat press",
   burpee: "burpee nhay ra nhay vo nhay len toan than",
   walking_lunge: "buoc chung chan lunge",
+  plank: "plank cang tay giu bung core isometric",
   plank_pull_through: "plank pull through plank truon chuyen ta keo ta qua lai",
   deadlift: "keo tạ đất",
   dumbbell_row: "one arm row keo ta don mot tay ti ghe",

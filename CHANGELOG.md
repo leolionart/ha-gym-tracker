@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.9.4 - 2026-12-25
+
+- Thêm bài tập chuẩn **Plank** (`plank`, nhóm `core`, bước `1`, mức khởi điểm `0 kg`) — nâng tổng số bài tập chuẩn từ **73 → 74 bài** (nhóm bụng `core`: **9 bài**, giữ trong `core` để không làm lệch `cardio_minutes`).
+  - Lưu ý ghi nhận: `store.py` hiện chỉ cho `cardio` dùng `minutes`, nên bài `plank` được ghi bằng `weight=0` và `reps=<giây>` (ví dụ `0 kg × 120` = 120 giây / 2 phút, volume = `0 kg`).
+- Bổ sung bộ minh họa **3D giải phẫu nền trắng tô đỏ nhóm cơ** chuẩn v1.9.x từ `ExerciseGymGifsDB@v1.1.0` (`148/148` file WebP: `74` icon `128×128` tight-cropped + `74` hình động `360×360` lặp vô hạn `loop=0`, `0` SVG fallback):
+  - `plank`: icon `1.6 KB` (`128×128` tight-cropped) và anim `46.1 KB` (`360×360`, `12` khung hình pulsing đỏ nhóm cơ bụng isometric theo nhịp `abs/weighted-front-plank.gif`) dựng từ khung hình 0 plank cẳng tay không tạ của `abs/front-plank-with-twist.gif` (do `ExerciseGymGifsDB@v1.1.0` chưa có file riêng cho front plank không tạ).
+- Bổ sung từ khóa tìm kiếm tiếng Việt (`plank cang tay giu bung core isometric`) và đồng bộ `figures.js`, `media/index.js`, `media/index.json`.
+
 ## 1.9.3 - 2026-12-25
 
 - Thêm 3 bài tập chuẩn mới — nâng tổng số bài tập chuẩn từ **70 → 73 bài** (nhóm chân `legs`: **17 bài**, nhóm bụng `core`: **8 bài**):

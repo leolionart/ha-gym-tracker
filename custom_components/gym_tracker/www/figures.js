@@ -380,7 +380,7 @@ export const MAP = {
   lying_leg_curl: "leg_curl", walking_lunge: "lunge", hip_thrust: "hip_thrust", calf_raise: "calf",
   hip_abduction: "abduct", hip_adduction: "abduct", cable_crunch: "cable_crunch", crunch: "crunch",
   machine_crunch: "crunch", hanging_leg_raise: "hang_leg", leg_raise: "leg_raise", russian_twist: "twist",
-  ab_wheel: "ab_wheel", plank_pull_through: "pushup", treadmill: "run", incline_walk: "incline_walk", cycling: "cycle",
+  ab_wheel: "ab_wheel", plank: "pushup", plank_pull_through: "pushup", treadmill: "run", incline_walk: "incline_walk", cycling: "cycle",
   outdoor_cycling: "cycle_road", elliptical: "elliptical", stair_climber: "stairs", jump_rope: "jump_rope",
 };
 

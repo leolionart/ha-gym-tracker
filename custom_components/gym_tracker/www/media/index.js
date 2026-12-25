@@ -52,6 +52,7 @@ export const MEDIA_IDS = new Set([
   "overhead_press",
   "overhead_triceps_extension",
   "pec_deck",
+  "plank",
   "plank_pull_through",
   "preacher_curl",
   "pull_up",
