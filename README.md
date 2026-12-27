@@ -6,7 +6,6 @@ Ghi và xem lại buổi tập Gym ngay trên dashboard: chọn bài, chỉnh m�
 - Mọi bài đều có hình người que 2D chuyển động, nền trong suốt, theo màu của theme, ngay trong màn hình ghi set.
 - Tìm bài theo tên (gõ không dấu cũng được).
 - Buổi gần nhất, lịch sử, biểu đồ và kỷ lục từng bài.
-- Đồng hồ nghỉ giữa set, bấm vào để dừng.
 - Dữ liệu lưu trong Home Assistant, không cần dịch vụ ngoài.
 
 ## Cài đặt qua HACS

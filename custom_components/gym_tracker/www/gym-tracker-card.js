@@ -111,8 +111,8 @@ class GymTrackerCard extends HTMLElement {
     this.attachShadow({ mode: "open" });
     this._ui = {
       tab: "log", group: "all", selected: null, weight: 0, reps: 12, minutes: 20, distance: 0,
-      range: 30, day: "", searching: false, query: "", restStopped: localStorage.getItem("gym-tracker-rest") || "",
-      adding: false, newName: "", newGroup: "chest", busy: false, error: "",
+      range: 30, day: "", searching: false, query: "",
+      adding: false, newName: "", newGroup: "chest", busy: false, error: "", notice: "",
     };
     this.shadowRoot.innerHTML = `<style>${STYLE}</style><div class="app"></div>
       <dialog class="drawer" tabindex="-1"><div class="sheet"></div></dialog>`;
@@ -123,6 +123,8 @@ class GymTrackerCard extends HTMLElement {
       if (!this._drawer.open && (this._ui.selected || this._ui.day)) {
         this._ui.selected = null;
         this._ui.day = "";
+        this._ui.notice = "";
+        clearTimeout(this._noticeTimeout);
         this._render();
       }
     });
@@ -155,12 +157,11 @@ class GymTrackerCard extends HTMLElement {
 
   connectedCallback() {
     this._subscribe();
-    this._timer = setInterval(() => this._tick(), 1000);
     this._render();
   }
 
   disconnectedCallback() {
-    clearInterval(this._timer);
+    clearTimeout(this._noticeTimeout);
     this._unsub?.then((off) => off()).catch(() => {});
     this._unsub = null;
   }
@@ -223,7 +224,9 @@ class GymTrackerCard extends HTMLElement {
       reps: last?.reps || 12,
       minutes: last?.minutes ?? 20,
       distance: last?.distance ?? 0,
+      notice: "",
     });
+    clearTimeout(this._noticeTimeout);
   }
 
   /* ---------- events ---------- */
@@ -245,14 +248,13 @@ class GymTrackerCard extends HTMLElement {
     else if (act === "search") {
       ui.searching = !ui.searching;
       ui.query = "";
-    } else if (act === "stop-rest") {
-      ui.restStopped = this._data.sets.at(-1)?.id || "";
-      localStorage.setItem("gym-tracker-rest", ui.restStopped);
     }
     else if (act === "pick") this._select(value);
     else if (act === "close") {
       ui.selected = null;
       ui.day = "";
+      ui.notice = "";
+      clearTimeout(this._noticeTimeout);
     }
     else if (act === "bump") ui.weight = clamp(ui.weight + Number(value) * step);
     else if (act === "weight") ui.weight = Number(value);
@@ -265,14 +267,26 @@ class GymTrackerCard extends HTMLElement {
     else if (act === "new-group") ui.newGroup = value;
     else if (act === "log") {
       if (ui.busy) return;
+      const ex = this._exercise(ui.selected);
+      const cardio = isCardio(ex);
+      const payload = cardio
+        ? { minutes: ui.minutes, distance: ui.distance }
+        : { weight: ui.weight, reps: ui.reps };
       const saved = await this._send({
         type: "gym_tracker/log_set",
         exercise_id: ui.selected,
-        ...(isCardio(this._exercise(ui.selected))
-          ? { minutes: ui.minutes, distance: ui.distance }
-          : { weight: ui.weight, reps: ui.reps }),
+        ...payload,
       });
-      if (saved) navigator.vibrate?.(40);
+      if (saved) {
+        navigator.vibrate?.(40);
+        ui.notice = `Đã ghi ${cardio ? describe(payload) : `${num(payload.weight)} kg × ${payload.reps}`}`;
+        clearTimeout(this._noticeTimeout);
+        this._noticeTimeout = setTimeout(() => {
+          this._ui.notice = "";
+          this._render();
+        }, 2500);
+        this._render();
+      }
       return;
     } else if (act === "delete") {
       if (confirm("Xóa set này?")) await this._send({ type: "gym_tracker/delete_set", set_id: value });
@@ -329,17 +343,6 @@ class GymTrackerCard extends HTMLElement {
     if (none) none.hidden = shown > 0;
   }
 
-  /* Rest timer: time since the latest set, shown for up to 15 minutes. */
-  _tick() {
-    const last = this._data?.sets.at(-1);
-    const secs = last ? Math.floor((Date.now() - new Date(last.ts)) / 1000) : -1;
-    const off = secs < 0 || secs > 900 || last.id === this._ui.restStopped;
-    this.shadowRoot.querySelectorAll(".rest").forEach((el) => {
-      el.hidden = off;
-      el.querySelector("b").textContent = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`;
-    });
-  }
-
   /* Daily statistics are fetched when the tab needs them and kept for five minutes. */
   async _loadHealth() {
     const key = `${this._ui.range}`;
@@ -385,7 +388,6 @@ class GymTrackerCard extends HTMLElement {
 
     this._filter();
     if (field) this.shadowRoot.querySelector(`[data-field="${field}"]`)?.focus();
-    this._tick();
   }
 
   _statsView() {
@@ -430,7 +432,6 @@ class GymTrackerCard extends HTMLElement {
         ${badge("mdi:repeat", "Hôm nay", `${new Set(today.map((s) => s.exercise_id)).size} bài · ${today.length} set`)}
         ${today.some((s) => s.minutes) ? badge("mdi:heart-pulse", "Cardio", `${num(today.reduce((t, s) => t + (s.minutes || 0), 0))} phút`) : ""}
         ${badge("mdi:fire", "Tuần này", `${week.size} buổi`)}
-        <button class="pill rest" data-act="stop-rest" title="Dừng đếm" hidden><ha-icon icon="mdi:timer-outline"></ha-icon><div><span>Đang nghỉ</span><b></b></div><ha-icon class="stop" icon="mdi:close"></ha-icon></button>
       </div>
       ${this._config.tab ? "" : `<nav>
         ${[["log", "mdi:pencil-plus-outline", "Nhập liệu"], ["stats", "mdi:chart-bar", "Thống kê"]]
@@ -530,7 +531,6 @@ class GymTrackerCard extends HTMLElement {
       <div class="head">
         <span class="badge large">${figure(e)}</span>
         <div><h2>${esc(e.name)}</h2><p>${g.name}</p></div>
-        <button class="pill rest" data-act="stop-rest" title="Dừng đếm" hidden><ha-icon icon="mdi:timer-outline"></ha-icon><div><span>Đang nghỉ</span><b></b></div></button>
         <button class="icon" data-act="hide" data-value="${esc(e.id)}" title="Ẩn bài tập"><ha-icon icon="mdi:eye-off-outline"></ha-icon></button>
         <button class="icon" data-act="close" title="Đóng"><ha-icon icon="mdi:close"></ha-icon></button>
       </div>
@@ -555,6 +555,7 @@ class GymTrackerCard extends HTMLElement {
       <button class="primary" data-act="log" ${ui.busy ? "disabled" : ""}>
         <ha-icon icon="mdi:check-bold"></ha-icon> Ghi set ${today.length + 1} · ${num(ui.weight)} kg × ${ui.reps}
       </button>
+      ${ui.notice ? `<div class="notice" role="status" aria-live="polite"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${esc(ui.notice)}</div>` : ""}
       ${today.length ? `<div class="label">Hôm nay</div>${this._setChips(today, true)}` : ""}
       ${previous.date ? `<div class="label">Lần trước · ${dayLabel(previous.date)}</div>${this._setChips(previous.sets)}` : ""}
       ${tops.length > 1 ? `<div class="label">Mức tạ cao nhất theo buổi</div>
@@ -600,6 +601,7 @@ class GymTrackerCard extends HTMLElement {
       <button class="primary" data-act="log" ${ui.busy ? "disabled" : ""}>
         <ha-icon icon="mdi:check-bold"></ha-icon> Ghi ${describe({ minutes: ui.minutes, distance: ui.distance })}
       </button>
+      ${ui.notice ? `<div class="notice" role="status" aria-live="polite"><ha-icon icon="mdi:check-circle-outline"></ha-icon>${esc(ui.notice)}</div>` : ""}
       ${today.length ? `<div class="label">Hôm nay</div>${this._setChips(today, true)}` : ""}
       ${previous.date ? `<div class="label">Lần trước · ${dayLabel(previous.date)}</div>${this._setChips(previous.sets)}` : ""}
       ${days.length > 1 ? `<div class="label">Số phút theo buổi</div>
@@ -774,7 +776,6 @@ h3 .close { margin-left:auto; }
 .filters .chips { flex:1; min-width:0; }
 .chip.search { width:34px; padding:0; justify-content:center; }
 .query { flex:1; min-width:0; height:34px; margin-bottom:8px; padding:0 14px; border-radius:999px; background:var(--soft); font-size:14px; }
-.pill.rest .stop { color:var(--dim); --mdc-icon-size:14px; margin-left:2px; }
 .tiles { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(210px,100%),1fr)); gap:8px; margin-top:4px; }
 .tile { position:relative; text-align:left; display:flex; align-items:center; gap:12px; min-height:68px; padding:12px 14px; border-radius:var(--border-radius, 18px); }
 .tile.on { border-color:var(--blue); }
@@ -832,6 +833,9 @@ h2 { font-size:16.8px; font-weight:500; }
 .label { font-size:12.5px; color:var(--dim); }
 .primary { display:flex; justify-content:center; align-items:center; gap:8px; min-height:48px; border-radius:999px; background:var(--blue); color:#fff; font-weight:500; font-size:15px; }
 .primary:disabled { opacity:.5; }
+.notice { display:flex; align-items:center; justify-content:center; gap:6px; padding:8px 14px; border-radius:999px; font-size:13px; font-weight:500;
+  color:var(--gp-green, #1faf5e); background:color-mix(in srgb, var(--gp-green, #1faf5e) 12%, transparent); }
+.notice ha-icon { --mdc-icon-size:16px; }
 .sets { display:flex; flex-wrap:wrap; gap:6px; }
 .sets span { display:inline-flex; align-items:center; gap:3px; height:28px; padding:0 12px; border-radius:999px; font-size:12.5px; background:var(--soft); font-variant-numeric:tabular-nums; }
 .sets small { color:var(--dim); }
@@ -858,7 +862,6 @@ h3 small { margin-left:auto; font-weight:400; font-size:12.5px; color:var(--dim)
 .sheet { height:100%; overflow-y:auto; overscroll-behavior:contain; padding-bottom:env(safe-area-inset-bottom); }
 .sheet .panel { border:0; box-shadow:none; background:none; -webkit-backdrop-filter:none; backdrop-filter:none; padding-top:calc(18px + env(safe-area-inset-top)); }
 .sheet .error { margin:12px; }
-.head .pill.rest { height:34px; }
 .facts div { display:flex; align-items:center; gap:10px; padding:9px 0; border-top:1px solid var(--line); font-size:13.5px; }
 .facts ha-icon { color:var(--dim); --mdc-icon-size:18px; }
 .facts span { flex:1; }

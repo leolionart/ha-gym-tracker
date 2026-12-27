@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.6 - 2026-12-27
+
+- Bỏ hoàn toàn đồng hồ đếm thời gian nghỉ sau khi ghi set (trước đây tự hiện pill "Đang nghỉ" trong 15 phút trên header và màn hình ghi bài, kèm `setInterval` mỗi giây, action `stop-rest`, và `localStorage` `gym-tracker-rest`). Phù hợp luồng ghi chép sau khi kết thúc toàn bộ buổi tập.
+- Thêm phản hồi gọn nhẹ `"Đã ghi ..."` (tự ẩn sau 2,5 giây) ngay dưới nút ghi set khi lưu thành công (cho cả bài tạ và cardio) mà không bật đồng hồ nghỉ.
+- Cập nhật `README.md` bỏ dòng mô tả đồng hồ nghỉ giữa set.
+
 ## 1.9.5 - 2026-12-27
 
 - Thêm bài tập chuẩn **Dumbbell Sumo Squat** (`dumbbell_sumo_squat`, nhóm `legs`, bước `2`, mức khởi điểm `35 kg`) — nâng tổng số bài tập chuẩn từ **74 → 75 bài** (nhóm chân `legs`: **18 bài**, khớp quy ước bước `2` của các bài tạ đơn chân như `goblet_squat`).
