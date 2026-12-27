@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.9.5 - 2026-12-27
+
+- Thêm bài tập chuẩn **Dumbbell Sumo Squat** (`dumbbell_sumo_squat`, nhóm `legs`, bước `2`, mức khởi điểm `35 kg`) — nâng tổng số bài tập chuẩn từ **74 → 75 bài** (nhóm chân `legs`: **18 bài**, khớp quy ước bước `2` của các bài tạ đơn chân như `goblet_squat`).
+- Bổ sung bộ minh họa **3D giải phẫu nền trắng tô đỏ nhóm cơ** chuẩn v1.9.x từ `ExerciseGymGifsDB@v1.1.0` (`150/150` file WebP: `75` icon `128×128` tight-cropped + `75` hình động `360×360` lặp vô hạn `loop=0`, `0` SVG fallback):
+  - `dumbbell_sumo_squat`: icon `1.8 KB` (`128×128` tight-cropped từ khung hình 0 đứng chân rộng giữ tạ đơn giữa hai chân) và anim `84.5 KB` (`360×360`, `12` khung hình, `loop=0`) từ `glutes/dumbbell-plyo-squat.gif` (asset gốc trong `ExerciseGymGifsDB@v1.1.0` đặt tên nhầm *plyo* cho động tác *plie/sumo squat* tạ đơn chân rộng không bật nhảy).
+- Bổ sung từ khóa tìm kiếm tiếng Việt (`sumo squat`, `dumbbell sumo`, `squat ta don duoi hang`, `chan rong`) và đồng bộ `figures.js`, `media/index.js`, `media/index.json`.
+
 ## 1.9.4 - 2026-12-25
 
 - Thêm bài tập chuẩn **Plank** (`plank`, nhóm `core`, bước `1`, mức khởi điểm `0 kg`) — nâng tổng số bài tập chuẩn từ **73 → 74 bài** (nhóm bụng `core`: **9 bài**, giữ trong `core` để không làm lệch `cardio_minutes`).

@@ -28,6 +28,7 @@ const ALIASES = {
   smith_squat: "smith squat khung ray thang dung may ganh ta",
   front_squat: "squat truoc nguc",
   goblet_squat: "squat om ta don",
+  dumbbell_sumo_squat: "sumo squat dumbbell sumo squat ta don duoi hang chan rong",
   jump_squat: "squat nhay bat nhay",
   dumbbell_thruster: "thruster squat day ta qua dau squat press",
   burpee: "burpee nhay ra nhay vo nhay len toan than",

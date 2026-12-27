@@ -315,6 +315,13 @@
     "start": 24
   },
   {
+    "id": "dumbbell_sumo_squat",
+    "name": "Dumbbell Sumo Squat",
+    "group": "legs",
+    "step": 2,
+    "start": 35
+  },
+  {
     "id": "jump_squat",
     "name": "Jump Squat",
     "group": "legs",

@@ -22,6 +22,7 @@ export const MEDIA_IDS = new Set([
   "dumbbell_bench_press",
   "dumbbell_row",
   "dumbbell_shrug",
+  "dumbbell_sumo_squat",
   "dumbbell_thruster",
   "elliptical",
   "face_pull",
