@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.9.7 - 2026-12-30
+
+- Sửa minh họa bài **Lat Pulldown** (`lat_pulldown`):
+  - Trước đó dùng nhầm ảnh từ `lats/cable-lat-pulldown-full-range-of-motion.gif` (tư thế **đứng** trong khung cáp kéo chéo hai tay nắm rời từ trên xuống hai bên hông, không phải ngồi kéo thanh đòn).
+  - Thay bằng bộ minh họa **3D giải phẫu nền trắng tô đỏ nhóm cơ** từ `ExerciseGymGifsDB@v1.1.0` (`lats/cable-pulldown-pro-lat-bar.gif`) — đúng tư thế **ngồi máy kéo xô, hai tay cầm thanh đòn cong rộng kéo từ trên xuống trước ngực/vai**:
+    - `icons/lat_pulldown.webp`: `128×128` tight-cropped từ khung hình 0 (`2.1 KB`).
+    - `anim/lat_pulldown.webp`: `360×360` animated WebP, `12` khung hình, `loop=0` (`96.0 KB`).
+- Giữ nguyên cấu trúc `150/150` file WebP khớp `media/index.json`, `0` SVG fallback.
+
 ## 1.9.6 - 2026-12-27
 
 - Bỏ hoàn toàn đồng hồ đếm thời gian nghỉ sau khi ghi set (trước đây tự hiện pill "Đang nghỉ" trong 15 phút trên header và màn hình ghi bài, kèm `setInterval` mỗi giây, action `stop-rest`, và `localStorage` `gym-tracker-rest`). Phù hợp luồng ghi chép sau khi kết thúc toàn bộ buổi tập.
